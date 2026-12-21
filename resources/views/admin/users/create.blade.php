@@ -1,0 +1,89 @@
+@extends('layouts.admin')
+@section('title', 'إضافة مستخدم')
+@section('page-title', 'إضافة مستخدم جديد')
+
+@section('content')
+<div class="max-w-2xl mx-auto">
+<div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+    <form method="POST" action="{{ route('admin.users.store') }}">
+        @csrf
+        <div class="space-y-5">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">الاسم الكامل <span class="text-red-500">*</span></label>
+                <input type="text" name="name" value="{{ old('name') }}" required autofocus
+                       class="w-full border border-gray-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-300">
+                @error('name')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">البريد الإلكتروني <span class="text-red-500">*</span></label>
+                <input type="email" name="email" value="{{ old('email') }}" required
+                       class="w-full border border-gray-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-300">
+                @error('email')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">رقم الهاتف</label>
+                <input type="text" name="phone" value="{{ old('phone') }}"
+                       class="w-full border border-gray-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-300">
+            </div>
+            <div id="branch-field">
+                <label class="block text-sm font-medium text-gray-700 mb-1">الفرع <span class="text-red-500">*</span></label>
+                <select name="branch_id" class="w-full border border-gray-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-300">
+                    <option value="">— كل الفروع (سوبر أدمن فقط) —</option>
+                    @foreach($branches as $br)
+                    <option value="{{ $br->id }}" {{ old('branch_id')==$br->id ? 'selected' : '' }}>{{ $br->name }}</option>
+                    @endforeach
+                </select>
+                @error('branch_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">الدور <span class="text-red-500">*</span></label>
+                <select name="role" required
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-300">
+                    <option value="">اختر الدور</option>
+                    <option value="housing_admin" {{ old('role')==='housing_admin' ? 'selected' : '' }}>مشرف سكن (Housing Admin)</option>
+                    <option value="finance" {{ old('role')==='finance' ? 'selected' : '' }}>الإدارة المالية</option>
+                    <option value="supervisor" {{ old('role')==='supervisor' ? 'selected' : '' }}>مشرف عمارة (Supervisor)</option>
+                    @role('super_admin')
+                    <option value="super_admin" {{ old('role')==='super_admin' ? 'selected' : '' }}>سوبر أدمن</option>
+                    @endrole
+                </select>
+                @error('role')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">الجنس</label>
+                <div class="flex gap-4">
+                    @foreach(['male'=>'ذكر 🧑','female'=>'أنثى 👩'] as $val=>$label)
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="radio" name="gender" value="{{ $val }}" {{ old('gender')===$val ? 'checked' : '' }} class="text-blue-600">
+                        <span class="text-sm">{{ $label }}</span>
+                    </label>
+                    @endforeach
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">كلمة المرور <span class="text-red-500">*</span></label>
+                <input type="password" name="password" required
+                       class="w-full border border-gray-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-300">
+                @error('password')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">تأكيد كلمة المرور <span class="text-red-500">*</span></label>
+                <input type="password" name="password_confirmation" required
+                       class="w-full border border-gray-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-300">
+            </div>
+        </div>
+
+        <div class="flex gap-3 mt-6">
+            <button type="submit"
+                    class="flex-1 bg-slate-800 hover:bg-slate-900 text-white py-2.5 rounded-lg font-medium">
+                إضافة المستخدم
+            </button>
+            <a href="{{ route('admin.users.index') }}"
+               class="flex-1 text-center border border-gray-300 text-gray-700 py-2.5 rounded-lg hover:bg-gray-50">
+                إلغاء
+            </a>
+        </div>
+    </form>
+</div>
+</div>
+@endsection
