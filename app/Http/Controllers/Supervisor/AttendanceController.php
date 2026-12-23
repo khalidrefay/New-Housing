@@ -82,7 +82,9 @@ class AttendanceController extends Controller
         // لا يُقبل إلا طلاب مُسكَّنون فعلاً في هذه العمارة
         $allowed = Bed::whereNotNull('user_id')
             ->whereHas('room.apartment.floor', fn ($q) => $q->where('building_id', $data['building_id']))
-            ->pluck('user_id')->all();
+            ->pluck('user_id')
+            // من نُقل من عمارة أخرى وسُجّل فيها اليوم لا يُسجَّل مرتين
+            ->diff(Attendance::withoutGlobalScopes()->whereDate('date', $data['date'])->pluck('student_id'))->all();
         $data['attendance'] = array_intersect_key($data['attendance'], array_flip($allowed));
 
         if (empty($data['attendance'])) {

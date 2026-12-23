@@ -3,8 +3,10 @@ namespace App\Models;
 use App\Models\Scopes\BranchViaRelationScope;
 use Illuminate\Database\Eloquent\Model;
 
-class Attendance extends Model
+class Attendance extends Model implements \OwenIt\Auditing\Contracts\Auditable
 {
+    use \OwenIt\Auditing\Auditable;
+
     protected static function booted(): void
     {
         static::addGlobalScope(new BranchViaRelationScope('building'));

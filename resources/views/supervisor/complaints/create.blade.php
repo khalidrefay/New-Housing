@@ -34,6 +34,13 @@
             </div>
 
             <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">الأولوية</label>
+                <select name="priority" class="w-full border border-gray-300 rounded-lg px-3 py-2.5">
+                    @foreach(\App\Models\Complaint::PRIORITIES as $val => $label)<option value="{{ $val }}" @selected(old('priority', 'normal') === $val)>{{ $label }}</option>@endforeach
+                </select>
+            </div>
+
+            <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">عنوان الشكوى <span class="text-red-500">*</span></label>
                 <input type="text" name="title" value="{{ old('title') }}" required
                        placeholder="عنوان مختصر للشكوى"

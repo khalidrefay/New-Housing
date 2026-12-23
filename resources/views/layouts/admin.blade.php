@@ -86,7 +86,12 @@
             @can('reports.view-all')
             <p class="nav-section">التقارير</p>
             <a href="{{ route('admin.reports.index') }}" class="nav-link {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">
-                <x-icon name="report"/> تقارير الحضور والإشغال
+                <x-icon name="report"/> التقارير
+            </a>
+            @endcan
+            @can('attendance.view-all')
+            <a href="{{ route('admin.attendance.index') }}" class="nav-link {{ request()->routeIs('admin.attendance.*') ? 'active' : '' }}">
+                <x-icon name="calendar"/> سجل الحضور
             </a>
             @endcan
 
@@ -103,11 +108,19 @@
                 <x-icon name="sliders"/> حقول نموذج التقديم
             </a>
             @endcan
+            @can('seasons.view')
+            <a href="{{ route('admin.seasons.index') }}" class="nav-link {{ request()->routeIs('admin.seasons.*') ? 'active' : '' }}">
+                <x-icon name="calendar"/> مواسم التسكين والرسوم
+            </a>
+            @endcan
 
             @role('super_admin')
             @cannot('form-fields.view')<p class="nav-section">الإعدادات</p>@endcannot
             <a href="{{ route('admin.users.index') }}" class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
                 <x-icon name="users"/> المستخدمون
+            </a>
+            <a href="{{ route('admin.audits.index') }}" class="nav-link {{ request()->routeIs('admin.audits.*') ? 'active' : '' }}">
+                <x-icon name="clock"/> سجل التدقيق
             </a>
             @endrole
         </nav>
@@ -136,7 +149,7 @@
     <main class="flex-1 overflow-y-auto">
         <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between sticky top-0 z-10">
             <h2 class="font-bold text-gray-800 text-lg">@yield('page-title', 'لوحة التحكم')</h2>
-            <span class="text-sm text-gray-400">{{ now()->format('l، j F Y') }}</span>
+            <div class="flex items-center gap-4"><span class="text-sm text-gray-400">{{ now()->translatedFormat('l، j F Y') }}</span><x-bell/></div>
         </header>
 
         @if(session('success'))

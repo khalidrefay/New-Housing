@@ -27,12 +27,13 @@
                 @can('form-fields.manage')<th class="text-right px-4 py-3 font-medium text-gray-600">إجراء</th>@endcan
             </tr>
         </thead>
-        <tbody class="divide-y divide-gray-100">
+        <tbody class="divide-y divide-gray-100" id="fields">
             @forelse($fields as $f)
-            <tr class="{{ $f->is_active ? '' : 'opacity-50' }}">
+            <tr class="{{ $f->is_active ? '' : 'opacity-50' }}" data-id="{{ $f->id }}" @can('form-fields.manage') draggable="true" @endcan>
                 <td class="px-4 py-3">
                     @can('form-fields.manage')
-                    <div class="flex gap-1">
+                    <div class="flex gap-1 items-center">
+                        <span class="cursor-move text-gray-400 px-1" title="اسحب لإعادة الترتيب">⠿</span>
                         @foreach(['up' => '↑', 'down' => '↓'] as $dir => $arrow)
                         <form method="POST" action="{{ route('admin.form-fields.move', $f) }}">
                             @csrf @method('PATCH')
@@ -61,7 +62,8 @@
                         <form method="POST" action="{{ route('admin.form-fields.toggle', $f) }}">@csrf @method('PATCH')
                             <button class="text-xs text-gray-600 hover:underline">{{ $f->is_active ? 'تعطيل' : 'تفعيل' }}</button>
                         </form>
-                        <form method="POST" action="{{ route('admin.form-fields.destroy', $f) }}" onsubmit="return confirm('حذف هذا الحقل؟')">@csrf @method('DELETE')
+                        <form method="POST" action="{{ route('admin.form-fields.destroy', $f) }}" onsubmit="return confirm('{{ $usage[$f->id] ? 'تحذير: هذا الحقل به بيانات في ' . $usage[$f->id] . ' طلب، ولن يظهر للطلاب بعد الحذف. متابعة؟' : 'حذف هذا الحقل؟' }}')">@csrf @method('DELETE')
+                            <input type="hidden" name="confirmed" value="1">
                             <button class="text-xs text-red-600 hover:underline">حذف</button>
                         </form>
                         @endunless
@@ -75,4 +77,33 @@
         </tbody>
     </table>
 </div>
+
+@can('form-fields.manage')
+<script>
+// السحب والإفلات (الأسهم ↑↓ تبقى بديلاً للّمس ولوحة المفاتيح)
+const body = document.getElementById('fields');
+let dragged = null, before = '';
+const order = () => [...body.querySelectorAll('tr[data-id]')].map(r => +r.dataset.id);
+body.addEventListener('dragstart', e => { dragged = e.target.closest('tr[data-id]'); before = order().join(); dragged?.classList.add('bg-blue-50'); });
+body.addEventListener('dragover', e => {
+    const row = e.target.closest('tr[data-id]');
+    if (!dragged || !row) return;
+    e.preventDefault();
+    if (row === dragged) return;
+    const r = row.getBoundingClientRect();
+    body.insertBefore(dragged, e.clientY > r.top + r.height / 2 ? row.nextSibling : row);
+});
+body.addEventListener('dragend', async () => {
+    dragged?.classList.remove('bg-blue-50');
+    dragged = null;
+    if (order().join() === before) return;
+    const res = await fetch('{{ route('admin.form-fields.reorder') }}', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}'},
+        body: JSON.stringify({order: order()}),
+    }).catch(() => null);
+    if (!res?.ok) { alert('تعذّر حفظ الترتيب'); location.reload(); }
+});
+</script>
+@endcan
 @endsection

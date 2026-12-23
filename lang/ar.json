@@ -1,0 +1,17 @@
+{
+    "Showing": "عرض",
+    "to": "إلى",
+    "of": "من",
+    "results": "نتيجة",
+    "Pagination Navigation": "التنقل بين الصفحات",
+    "Go to page :page": "الذهاب إلى صفحة :page",
+    "&laquo; Previous": "السابق",
+    "Next &raquo;": "التالي",
+    "Too Many Attempts.": "محاولات كثيرة. حاول بعد قليل.",
+    "Forbidden": "غير مسموح",
+    "Not Found": "الصفحة غير موجودة",
+    "Page Expired": "انتهت صلاحية الصفحة",
+    "Too Many Requests": "طلبات كثيرة. حاول بعد قليل.",
+    "Server Error": "خطأ في الخادم",
+    "Unauthorized": "يلزم تسجيل الدخول"
+}

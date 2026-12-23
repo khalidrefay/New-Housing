@@ -3,14 +3,15 @@ namespace App\Http\Controllers\Supervisor;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
-use App\Models\Building;
 use App\Models\Complaint;
+use App\Services\ReportExporter;
+use App\Services\ReportService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class ReportController extends Controller
 {
-    public function monthly(Request $request)
+    public function monthly(Request $request, ReportService $reports)
     {
         $request->validate(['month' => 'nullable|date_format:Y-m']);
         $month     = $request->input('month', now()->format('Y-m'));
@@ -58,54 +59,27 @@ class ReportController extends Controller
         // أعلى الغيابات
         $topAbsentStudents = $attendance->sortByDesc('absent')->take(5)->values();
 
+        $report = $reports->supervisorMonthly($buildings, $month);
+
         return view('supervisor.reports.monthly', compact(
+            'report',
             'buildings', 'month', 'attendance', 'attendanceStats',
             'complaintStats', 'topAbsentStudents'
         ));
     }
 
-    public function export(Request $request)
+    public function export(Request $request, ReportService $reports, ReportExporter $exporter)
     {
-        $request->validate(['month' => 'nullable|date_format:Y-m']);
-        $month   = $request->input('month', now()->format('Y-m'));
-        $buildingId = $request->building_id ?? auth()->user()->supervisedBuildings->first()?->id;
+        $data = $request->validate([
+            'month' => 'nullable|date_format:Y-m', 'format' => 'required|in:xlsx,pdf', 'building_id' => 'nullable|integer',
+        ]);
+        $buildings = auth()->user()->supervisedBuildings;
+        if (isset($data['building_id'])) {
+            $buildings = $buildings->where('id', $data['building_id']);
+            abort_if($buildings->isEmpty(), 403);
+        }
+        $month = $data['month'] ?? now()->format('Y-m');
 
-        abort_unless($buildingId, 404);
-
-        $building = Building::findOrFail($buildingId);
-        // Check supervisor owns this building
-        abort_unless(auth()->user()->supervisedBuildings->contains('id', $buildingId), 403);
-
-        [$year, $mon] = explode('-', $month);
-
-        $rows = Attendance::with('student')
-            ->where('building_id', $buildingId)
-            ->whereYear('date', $year)
-            ->whereMonth('date', $mon)
-            ->orderBy('date')
-            ->get();
-
-        $filename = "attendance-{$building->name}-{$month}.csv";
-        $headers  = [
-            'Content-Type'        => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => "attachment; filename=\"attendance-{$month}.csv\"; filename*=UTF-8''" . rawurlencode($filename),
-        ];
-
-        $callback = function () use ($rows) {
-            $file = fopen('php://output', 'w');
-            fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF)); // BOM للعربي في Excel
-            fputcsv($file, ['اسم الطالب', 'التاريخ', 'الحالة', 'ملاحظة'], ',', '"', '');
-            foreach ($rows as $row) {
-                fputcsv($file, [
-                    $row->student->name ?? '—',
-                    $row->date->format('Y-m-d'),
-                    $row->status_arabic,
-                    $row->note ?? '',
-                ], ',', '"', '');
-            }
-            fclose($file);
-        };
-
-        return response()->stream($callback, 200, $headers);
+        return $exporter->download($reports->supervisorMonthly($buildings, $month), $data['format'], "monthly-{$month}");
     }
 }

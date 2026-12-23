@@ -14,6 +14,7 @@ class ApplicationDecisionService
         'waitlisted'      => 'قائمة انتظار',
         'rejected'        => 'رفض',
         'submitted'       => 'إعادة للمراجعة (يعيد تقييمه المحرك)',
+        'draft'           => 'فتح الطلب للطالب ليعدّله',
     ];
 
     public function __construct(private DistributionService $distribution) {}
@@ -27,6 +28,12 @@ class ApplicationDecisionService
         $status = $status === 'accepted' ? 'pending_payment' : $status;
         if (!array_key_exists($status, self::STATUSES)) {
             throw new \DomainException('حالة غير صالحة');
+        }
+        if ($app->status === 'draft') {
+            throw new \DomainException('الطلب ما زال مسودة لدى الطالب ولم يُرسَل بعد');
+        }
+        if ($status === 'draft' && in_array($app->status, ['payment_confirmed', 'accepted'], true)) {
+            throw new \DomainException('لا يمكن فتح الطلب للتعديل بعد تأكيد الدفع');
         }
         if ($status === 'rejected' && !filled($reason)) {
             throw new \DomainException('سبب الرفض مطلوب');
@@ -56,6 +63,12 @@ class ApplicationDecisionService
                 'submitted'       => $app->update([
                     'status' => 'submitted', 'waitlist_position' => null, 'payment_due_at' => null,
                     'rejection_reason' => null, 'decision_source' => 'auto',
+                    'reviewed_by' => $adminId, 'reviewed_at' => now(),
+                ]),
+                // ملاحظة الأدمن (إن وُجدت) تظهر للطالب أعلى النموذج
+                'draft'           => $app->update([
+                    'status' => 'draft', 'waitlist_position' => null, 'payment_due_at' => null,
+                    'rejection_reason' => $reason, 'decision_source' => 'auto',
                     'reviewed_by' => $adminId, 'reviewed_at' => now(),
                 ]),
             };

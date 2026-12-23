@@ -71,7 +71,12 @@ class AcceptanceCriteriaController extends Controller
             'seats_male'   => 'nullable|integer|min:0',
             'seats_female' => 'nullable|integer|min:0',
             'payment_days' => 'required|integer|min:1|max:60',
+            'college_quotas'   => 'nullable|array',
+            'college_quotas.*' => 'nullable|integer|between:0,100',
         ]);
+        if (array_sum($data['college_quotas'] ?? []) > 100) {
+            throw ValidationException::withMessages(['college_quotas' => 'مجموع نسب الكليات يتجاوز 100%']);
+        }
         $data['spillover'] = $request->boolean('spillover');
 
         $apply  = $data['mode'] === 'apply';
@@ -96,6 +101,7 @@ class AcceptanceCriteriaController extends Controller
             ] : null,
             'rounds'   => AdmissionRound::with('creator')->latest('id')->limit(10)->get(),
             'bases'    => AcceptanceEngine::BASES,
+            'colleges' => \App\Models\FormField::where('name', 'college')->first()?->options ?: config('housing.colleges'),
         ];
     }
 
@@ -110,6 +116,7 @@ class AcceptanceCriteriaController extends Controller
             'field_key'    => ['required', Rule::in([...$fieldKeys, 'custom'])],
             'custom_key'   => 'required_if:field_key,custom|nullable|string|max:60|regex:/^[A-Za-z0-9_]+$/',
             'operator'     => ['required', Rule::in($operators)],
+            'applies_to'   => ['nullable', Rule::in(array_keys(AcceptanceCriterion::APPLIES_TO))],
             'weight'       => 'required|integer|between:-100,100',
             'value'        => 'nullable|string|max:500',
             'value_multi'  => 'nullable|array',
@@ -138,6 +145,7 @@ class AcceptanceCriteriaController extends Controller
         return [
             'name'         => $request->name,
             'field_key'    => $request->field_key === 'custom' ? $request->custom_key : $request->field_key,
+            'applies_to'   => $request->input('applies_to', 'all'),
             'operator'     => $operator,
             'value'        => $operator === 'filled' ? null : $value,
             'weight'       => (int) $request->weight,

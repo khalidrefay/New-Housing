@@ -3,8 +3,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Application;
+use App\Models\FormField;
 use App\Services\ApplicationDecisionService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ApplicationController extends Controller
 {
@@ -12,7 +14,8 @@ class ApplicationController extends Controller
 
     public function index(Request $request)
     {
-        $query = Application::with('student', 'season');
+        // المسودات تخص الطالب حتى يرسلها
+        $query = Application::with('student', 'season')->where('status', '!=', 'draft');
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
@@ -43,8 +46,8 @@ class ApplicationController extends Controller
             $counts[$st] = Application::where('status', $st)->count();
         }
         $kinds = [
-            'new' => $this->kindFilter(Application::query(), 'new')->count(),
-            'old' => $this->kindFilter(Application::query(), 'old')->count(),
+            'new' => $this->kindFilter(Application::where('status', '!=', 'draft'), 'new')->count(),
+            'old' => $this->kindFilter(Application::where('status', '!=', 'draft'), 'old')->count(),
         ];
 
         return view('admin.applications.index', compact('applications', 'counts', 'kinds'));
@@ -52,14 +55,29 @@ class ApplicationController extends Controller
 
     public function show(Application $application)
     {
-        $application->load('student', 'season', 'payment', 'reviewer');
-        return view('admin.applications.show', compact('application'));
+        $application->load('student', 'season', 'payment', 'payments.confirmedBy', 'reviewer');
+        $fields = FormField::orderBy('sort_order')->get()->keyBy('name');
+        return view('admin.applications.show', compact('application', 'fields'));
+    }
+
+    /** ملف رفعه الطالب ضمن النموذج */
+    public function file(Application $application, string $field)
+    {
+        $path = $application->form_data[$field] ?? null;
+        abort_unless(is_string($path) && str_starts_with($path, "applications/{$application->id}/"), 404);
+        // المجلد المشترك مع بوابة الطالب، أو القرص الخاص للملفات الأقدم
+        foreach (['shared', 'local'] as $disk) {
+            if (Storage::disk($disk)->exists($path)) {
+                return Storage::disk($disk)->response($path);
+            }
+        }
+        abort(404);
     }
 
     public function updateStatus(Request $request, Application $application)
     {
         $data = $request->validate([
-            'status'           => 'required|in:accepted,rejected,waitlisted,pending_payment,submitted',
+            'status'           => 'required|in:accepted,rejected,waitlisted,pending_payment,submitted,draft',
             'rejection_reason' => 'required_if:status,rejected|nullable|string|max:500',
             'applicant_type'   => 'nullable|in:new,old,none',
             'payment_days'     => 'nullable|integer|min:1|max:60',

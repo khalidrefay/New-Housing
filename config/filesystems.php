@@ -36,6 +36,14 @@ return [
             'throw' => false,
         ],
 
+        // مجلد مشترك مع بوابة الطالب: الإيصالات وملفات الطلبات وصور الشكاوى.
+        // في الإنتاج اضبط SHARED_STORAGE_PATH في التطبيقين على نفس المجلد (أو استبدله بـ S3).
+        'shared' => [
+            'driver' => 'local',
+            'root' => env('SHARED_STORAGE_PATH') ?: storage_path('app/shared'),
+            'throw' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

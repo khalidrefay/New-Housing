@@ -54,6 +54,15 @@ class RolesAndPermissionsSeeder extends Seeder
         'attendance.record',           // المشرف يسجّل
         'attendance.view-building',    // المشرف يشوف عمارته
         'attendance.view-all',         // الأدمن يشوف الكل
+        'attendance.edit',             // الأدمن يصحّح سجلاً مغلقاً
+
+        // ── مواسم التسكين والرسوم (مشتركة بين الفروع) ─────────────────
+        'seasons.view',
+        'seasons.manage',              // السوبر أدمن فقط
+
+        // ── بوابة الطالب ──────────────────────────────────────────────
+        'applications.submit',
+        'payments.submit',
 
         // ── الشكاوى والصيانة ──────────────────────────────────────────
         'complaints.create',
@@ -69,7 +78,7 @@ class RolesAndPermissionsSeeder extends Seeder
 
     /*
     |--------------------------------------------------------------------------
-    | توزيع الصلاحيات على الأدوار الـ 3
+    | توزيع الصلاحيات على الأدوار
     |--------------------------------------------------------------------------
     */
     private array $rolePermissions = [
@@ -92,7 +101,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'acceptance-criteria.view', 'acceptance-criteria.manage',
             'distribution.run', 'distribution.manual-edit',
             'buildings.view', 'buildings.manage',
-            'attendance.view-all',
+            'attendance.view-all', 'attendance.edit',
+            'seasons.view',
             'complaints.view-all', 'complaints.update-status',
             'reports.view-all', 'reports.export',
         ],
@@ -113,6 +123,14 @@ class RolesAndPermissionsSeeder extends Seeder
             'attendance.record', 'attendance.view-building',
             'complaints.create', 'complaints.view-building', 'complaints.update-status',
             'reports.view-building', 'reports.export',
+        ],
+
+        /*
+         * Student
+         * بوابة الطالب: طلبه ومدفوعاته وشكاواه فقط
+         */
+        'student' => [
+            'applications.submit', 'payments.submit', 'complaints.create',
         ],
     ];
 

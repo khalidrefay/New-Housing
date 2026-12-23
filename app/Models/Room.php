@@ -2,8 +2,10 @@
 namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 
-class Room extends Model
+class Room extends Model implements \OwenIt\Auditing\Contracts\Auditable
 {
+    use \OwenIt\Auditing\Auditable;
+
     protected $fillable = ['apartment_id','room_number','type','status'];
 
     public function apartment() { return $this->belongsTo(Apartment::class); }
@@ -40,6 +42,10 @@ class Room extends Model
     /** تحديث الـ status تلقائياً بعد أي تغيير في الأسرة */
     public function refreshStatus(): void
     {
+        // الصيانة والتعطيل حالتان يدويتان: لا يلغيهما تغيّر الأسرة
+        if (in_array($this->status, ['maintenance', 'inactive'], true)) {
+            return;
+        }
         $occupied = $this->beds()->whereNotNull('user_id')->count();
         $total    = $this->bedsCount();
         $this->status = match(true) {

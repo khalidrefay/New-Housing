@@ -7,6 +7,7 @@ use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
@@ -19,9 +20,15 @@ class AuthenticatedSessionController extends Controller
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
-        $request->session()->regenerate();
-
         $user = Auth::user();
+
+        // الطلاب يدخلون من بوابة الطالب (تطبيق مستقل)
+        if ($user->isStudent()) {
+            Auth::guard('web')->logout();
+            throw ValidationException::withMessages(['email' => 'حسابات الطلاب تدخل من بوابة الطالب: ' . config('housing.student_portal_url')]);
+        }
+
+        $request->session()->regenerate();
         $user->update(['last_login_at' => now()]);
 
         return redirect()->intended($this->redirectBasedOnRole($user));

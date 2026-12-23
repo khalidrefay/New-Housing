@@ -2,8 +2,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Application;
 use App\Models\FormField;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -12,7 +14,22 @@ class FormFieldController extends Controller
     public function index()
     {
         $fields = FormField::orderBy('sort_order')->orderBy('id')->get();
-        return view('admin.form-fields.index', compact('fields'));
+        $usage  = $fields->mapWithKeys(fn ($f) => [$f->id => $this->usageCount($f)]);
+        return view('admin.form-fields.index', compact('fields', 'usage'));
+    }
+
+    /** ترتيب جديد كامل بعد السحب والإفلات */
+    public function reorder(Request $request)
+    {
+        $ids = $request->validate(['order' => 'required|array', 'order.*' => 'integer|distinct|exists:form_fields,id'])['order'];
+        DB::transaction(function () use ($ids) {
+            // أي حقل أُضيف من جلسة أخرى أثناء السحب يبقى في النهاية
+            $rest = FormField::whereNotIn('id', $ids)->orderBy('sort_order')->pluck('id')->all();
+            foreach ([...$ids, ...$rest] as $pos => $id) {
+                FormField::whereKey($id)->update(['sort_order' => $pos + 1]);
+            }
+        });
+        return response()->json(['ok' => true]);
     }
 
     public function create()
@@ -78,13 +95,22 @@ class FormFieldController extends Controller
         return back();
     }
 
-    public function destroy(FormField $field)
+    public function destroy(Request $request, FormField $field)
     {
         if ($field->is_protected) {
             return back()->with('error', 'الحقل المحمي لا يمكن حذفه');
         }
+        if (($n = $this->usageCount($field)) && !$request->boolean('confirmed')) {
+            return back()->with('error', "الحقل «{$field->label}» به بيانات في {$n} طلب. أكّد الحذف أو عطّله بدلاً من ذلك");
+        }
         $field->delete();
         return back()->with('success', 'تم حذف الحقل');
+    }
+
+    /** عدد الطلبات (في كل الفروع) التي بها بيانات لهذا الحقل */
+    private function usageCount(FormField $field): int
+    {
+        return Application::withoutGlobalScopes()->whereNotNull("form_data->{$field->name}")->count();
     }
 
     private function validated(Request $request, ?FormField $field = null): array

@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Supervisor;
 use App\Http\Controllers\Controller;
 use App\Models\Building;
 use App\Models\Complaint;
+use App\Services\ComplaintService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ComplaintController extends Controller
 {
@@ -17,6 +19,7 @@ class ComplaintController extends Controller
             ->latest();
 
         if ($request->filled('status')) $query->where('status', $request->status);
+        if ($request->filled('building_id')) $query->where('building_id', $request->building_id);
         if ($request->filled('type'))   $query->where('type',   $request->type);
 
         $complaints = $query->paginate(15)->withQueryString();
@@ -27,7 +30,7 @@ class ComplaintController extends Controller
     public function show(Complaint $complaint)
     {
         $this->authorizeComplaint($complaint);
-        $complaint->load('reporter','building','room');
+        $complaint->load('reporter','building','room.apartment','comments.author');
         return view('supervisor.complaints.show', compact('complaint'));
     }
 
@@ -37,11 +40,12 @@ class ComplaintController extends Controller
         return view('supervisor.complaints.create', compact('buildings'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request, ComplaintService $service)
     {
         $data = $request->validate([
             'building_id' => 'required|exists:buildings,id',
             'type'        => 'required|in:electrical,plumbing,cleaning,security,other',
+            'priority'    => ['nullable', Rule::in(array_keys(Complaint::PRIORITIES))],
             'title'       => 'required|string|max:150',
             'body'        => 'required|string',
             'images'      => 'nullable|array|max:5',
@@ -50,37 +54,27 @@ class ComplaintController extends Controller
 
         $this->authorizeBuilding(Building::findOrFail($data['building_id']));
 
-        $imagePaths = [];
-        if ($request->hasFile('images')) {
-            foreach ($request->file('images') as $image) {
-                $imagePaths[] = $image->store('complaints', 'public');
-            }
-        }
-        $data['images'] = $imagePaths;
-
-        Complaint::create([
-            ...$data,
-            'user_id' => auth()->id(),
-            'status'  => 'open',
-        ]);
+        $service->create(auth()->user(), $data, $request->file('images') ?? []);
 
         return redirect()->route('supervisor.complaints.index')
             ->with('success', 'تم تسجيل الشكوى');
     }
 
-    public function updateStatus(Request $request, Complaint $complaint)
+    public function updateStatus(Request $request, Complaint $complaint, ComplaintService $service)
     {
         $this->authorizeComplaint($complaint);
 
+        abort_if($complaint->isFinished(), 403, 'الشكوى مُغلقة');
+
+        // إغلاق شكوى الطالب يكون بتأكيده هو (أو الأدمن)؛ المشرف يغلق ما سجّله بنفسه فقط
+        $allowed = $complaint->user_id === auth()->id() ? 'in_progress,pending_feedback,closed' : 'in_progress,pending_feedback';
         $data = $request->validate([
-            'status'     => 'required|in:in_progress,pending_feedback,closed',
-            'admin_note' => 'nullable|string',
+            'status'     => "required|in:{$allowed}",
+            'admin_note' => 'nullable|string|max:1000',
         ]);
 
-        $complaint->update([
-            'status'     => $data['status'],
+        $service->changeStatus($complaint, auth()->user(), $data['status'], [
             'admin_note' => $data['admin_note'] ?? $complaint->admin_note,
-            'closed_at'  => $data['status'] === 'closed' ? now() : null,
         ]);
 
         return back()->with('success', 'تم تحديث حالة الشكوى');

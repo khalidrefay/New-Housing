@@ -92,7 +92,7 @@
     {{-- نوع الغرف --}}
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-2">نوع الغرف *</label>
-        <div class="flex gap-4">
+        <div class="flex flex-wrap gap-4">
             <label class="flex items-center gap-2 cursor-pointer">
                 <input type="radio" name="room_type" value="double" checked class="text-blue-600">
                 <span class="text-sm">كلها مزدوجة (سريران)</span>
@@ -103,7 +103,11 @@
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
                 <input type="radio" name="room_type" value="mixed" class="text-blue-600">
-                <span class="text-sm">مختلطة</span>
+                <span class="text-sm">مختلطة بنسبة</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" name="room_type" value="count" class="text-blue-600">
+                <span class="text-sm">مختلطة بعدد محدد</span>
             </label>
         </div>
     </div>
@@ -115,6 +119,14 @@
                min="0" max="100"
                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
     </div>
+
+    {{-- عدد الفردية (للعدد المحدد فقط) --}}
+    <div id="single-count" class="hidden">
+        <label class="block text-sm font-medium text-gray-700 mb-1">عدد الغرف الفردية في العمارة كلها (الباقي مزدوج)</label>
+        <input type="number" name="single_count" value="{{ old('single_count', 0) }}" min="0" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+        <p class="text-xs text-gray-500 mt-1">تُخصَّص الفردية بدءاً من أول غرف الدور الأول.</p>
+    </div>
+    @error('single_count')<p class="text-red-500 text-xs">{{ $message }}</p>@enderror
 
     {{-- ملاحظات --}}
     <div>
@@ -148,6 +160,7 @@
 document.querySelectorAll('[name="room_type"]').forEach(r => {
     r.addEventListener('change', () => {
         document.getElementById('mixed-ratio').classList.toggle('hidden', r.value !== 'mixed');
+        document.getElementById('single-count').classList.toggle('hidden', r.value !== 'count');
     });
 });
 // ── بناء جدول الأدوار/الشقق/الغرف ──────────────────────────────

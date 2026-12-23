@@ -15,10 +15,9 @@
         <button type="submit" class="bg-teal-700 hover:bg-teal-800 text-white px-5 py-2 rounded-lg text-sm font-medium">
             عرض التقرير
         </button>
-        <a href="{{ route('supervisor.reports.export', ['month' => $month]) }}"
-           class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg text-sm font-medium flex items-center gap-2">
-            📥 تصدير Excel
-        </a>
+        @foreach(['xlsx' => 'Excel', 'pdf' => 'PDF'] as $f => $l)
+        <a href="{{ route('supervisor.reports.export', ['month' => $month, 'format' => $f]) }}" class="border border-gray-300 hover:bg-gray-50 px-5 py-2 rounded-lg text-sm font-medium">تصدير {{ $l }}</a>
+        @endforeach
     </div>
 </form>
 
@@ -122,4 +121,5 @@
 </div>
 @endif
 
+<div class="mt-6">@include('reports._tables')</div>
 @endsection

@@ -38,6 +38,7 @@
         </label>
         <button type="submit" class="w-full bg-slate-800 hover:bg-slate-900 text-white py-2.5 rounded-lg font-semibold">دخول</button>
     </form>
+    <p class="text-center text-sm text-gray-500 mt-5">طالب؟ <a href="{{ config('housing.student_portal_url') }}" class="text-blue-600 hover:underline">ادخل من بوابة الطالب</a></p>
 </div>
 </body>
 </html>

@@ -26,6 +26,13 @@
             </select>
         </div>
         <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1">الأولوية</label>
+            <select name="priority" class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <option value="">الكل</option>
+                @foreach(\App\Models\Complaint::PRIORITIES as $val => $label)<option value="{{ $val }}" @selected(request('priority') === $val)>{{ $label }}</option>@endforeach
+            </select>
+        </div>
+        <div>
             <label class="block text-xs font-medium text-gray-500 mb-1">العمارة</label>
             <select name="building_id" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300 min-w-[160px]">
                 <option value="">جميع العمارات</option>
@@ -53,6 +60,7 @@
                         {{ $complaint->status_arabic }}
                     </span>
                     <span class="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full">{{ $complaint->type_arabic }}</span>
+                    @if(in_array($complaint->priority, ['high', 'urgent']))<span class="text-xs bg-red-600 text-white px-2 py-0.5 rounded-full">{{ $complaint->priority_arabic }}</span>@endif
                 </div>
                 <p class="font-medium text-gray-800">{{ $complaint->title }}</p>
                 <p class="text-xs text-gray-400 mt-1">

@@ -49,16 +49,21 @@ class BuildingController extends Controller
             'floors'            => 'required|array|min:1|max:30',
             'floors.*'          => 'required|array|min:1|max:20',
             'floors.*.*'        => 'required|integer|min:1|max:10',
-            'room_type'         => 'required|in:single,double,mixed',
+            'room_type'         => 'required|in:single,double,mixed,count',
+            'single_count'      => 'required_if:room_type,count|nullable|integer|min:0', // عدد الغرف الفردية، والباقي مزدوج
             'double_ratio'      => 'nullable|integer|min:0|max:100', // % مزدوج لو mixed
         ]);
 
         $layout   = array_values(array_map('array_values', $data['floors']));   // [دور][شقة] => عدد الغرف
         $data['floors_count'] = count($layout);
+        $singlesLeft = (int) ($data['single_count'] ?? 0);
+        if ($data['room_type'] === 'count' && $singlesLeft > array_sum(array_map('array_sum', $layout))) {
+            throw ValidationException::withMessages(['single_count' => 'عدد الغرف الفردية أكبر من إجمالي غرف العمارة']);
+        }
         $branchId = BranchContext::id() ?? (int) $data['branch_id'];
         $this->assertSupervisorInBranch($data['supervisor_id'] ?? null, $branchId);
 
-        DB::transaction(function () use ($data, $branchId, $layout) {
+        DB::transaction(function () use ($data, $branchId, $layout, $singlesLeft) {
             $building = Building::create([
                 'branch_id'     => $branchId,
                 'name'          => $data['name'],
@@ -90,6 +95,7 @@ class BuildingController extends Controller
                             'double' => 'double',
                             'mixed'  => ($r <= ceil($roomsCount * ($data['double_ratio'] ?? 50) / 100))
                                         ? 'double' : 'single',
+                            'count'  => $singlesLeft-- > 0 ? 'single' : 'double',
                         };
 
                         $room = Room::create([

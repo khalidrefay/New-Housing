@@ -13,6 +13,10 @@ use App\Http\Controllers\Admin\BranchSwitchController;
 use App\Http\Controllers\Admin\FormFieldController;
 use App\Http\Controllers\Admin\WaitlistController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\RoomController;
+use App\Http\Controllers\Admin\SeasonController;
+use App\Http\Controllers\Admin\AttendanceController;
+use App\Http\Controllers\Admin\AuditController;
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:super_admin|housing_admin|finance'])->group(function () {
 
@@ -31,6 +35,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:supe
         Route::get('/{field}/edit', [FormFieldController::class, 'edit'])->name('edit');
         Route::put('/{field}', [FormFieldController::class, 'update'])->name('update');
         Route::patch('/{field}/toggle', [FormFieldController::class, 'toggle'])->name('toggle');
+        Route::post('/reorder', [FormFieldController::class, 'reorder'])->name('reorder');
         Route::patch('/{field}/move', [FormFieldController::class, 'move'])->name('move');
         Route::delete('/{field}', [FormFieldController::class, 'destroy'])->name('destroy');
     });
@@ -48,10 +53,23 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:supe
     Route::resource('buildings', BuildingController::class)
         ->only(['index', 'show'])->middleware('permission:buildings.view');
 
+    Route::patch('/rooms/{room}/status', [RoomController::class, 'updateStatus'])
+        ->middleware('permission:buildings.manage')->name('rooms.update-status');
+
+    // ── مواسم التسكين والرسوم ───────────────────────────────────────
+    Route::get('/seasons', [SeasonController::class, 'index'])->middleware('permission:seasons.view')->name('seasons.index');
+    Route::resource('seasons', SeasonController::class)->only(['create', 'store', 'edit', 'update', 'destroy'])
+        ->middleware('permission:seasons.manage');
+
+    // ── تصحيح الحضور ────────────────────────────────────────────────
+    Route::get('/attendance', [AttendanceController::class, 'index'])->middleware('permission:attendance.view-all')->name('attendance.index');
+    Route::patch('/attendance/{attendance}', [AttendanceController::class, 'update'])->middleware('permission:attendance.edit')->name('attendance.update');
+
     // ── الطلبات ─────────────────────────────────────────────────────
     Route::middleware('permission:applications.view')->group(function () {
         Route::get('/applications', [ApplicationController::class, 'index'])->name('applications.index');
         Route::get('/applications/{application}', [ApplicationController::class, 'show'])->name('applications.show');
+        Route::get('/applications/{application}/files/{field}', [ApplicationController::class, 'file'])->name('applications.file');
     });
     Route::patch('/applications/{application}/status', [ApplicationController::class, 'updateStatus'])
         ->middleware('permission:applications.review')->name('applications.update-status');
@@ -72,6 +90,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:supe
     // ── المدفوعات ───────────────────────────────────────────────────
     Route::get('/payments', [PaymentController::class, 'index'])
         ->middleware('permission:payments.view')->name('payments.index');
+    Route::get('/payments/{payment}/receipt', [PaymentController::class, 'receipt'])
+        ->middleware('permission:payments.view')->name('payments.receipt');
     Route::patch('/payments/{payment}/confirm', [PaymentController::class, 'confirm'])
         ->middleware('permission:payments.confirm-manual')->name('payments.confirm');
     Route::patch('/payments/{payment}/reject', [PaymentController::class, 'reject'])
@@ -115,6 +135,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:supe
 
     // ── المستخدمون (Super Admin فقط) ────────────────────────────────
     Route::middleware('role:super_admin')->group(function () {
+        Route::get('/audits', [AuditController::class, 'index'])->name('audits.index');
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
         Route::post('/users', [UserController::class, 'store'])->name('users.store');

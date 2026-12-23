@@ -81,9 +81,13 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             @foreach($application->form_data as $key => $value)
             <div class="bg-gray-50 rounded-lg p-3">
-                <p class="text-xs text-gray-400 mb-1">{{ $key }}</p>
+                <p class="text-xs text-gray-400 mb-1">{{ $fields[$key]->label ?? $key }}</p>
                 <p class="text-sm font-medium text-gray-800">
-                    {{ is_array($value) ? implode('، ', $value) : $value }}
+                    @if(($fields[$key]->type ?? null) === 'file' && $value)
+                    <a href="{{ route('admin.applications.file', [$application, $key]) }}" target="_blank" class="text-blue-600 hover:underline">عرض الملف</a>
+                    @else
+                    {{ is_array($value) ? implode('، ', $value) : ($value ?? '—') }}
+                    @endif
                 </p>
             </div>
             @endforeach
@@ -116,12 +120,21 @@
         @if($application->payment->receipt_path)
         <div>
             <p class="text-sm font-medium text-gray-600 mb-2">الإيصال المرفق:</p>
-            <a href="{{ Storage::url($application->payment->receipt_path) }}" target="_blank"
+            <a href="{{ route('admin.payments.receipt', $application->payment) }}" target="_blank"
                class="inline-flex items-center gap-2 text-blue-600 hover:underline text-sm">
                 📄 عرض الإيصال
             </a>
         </div>
         @endif
+    </div>
+    @endif
+
+    @if($application->payments->count() > 1)
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 text-sm">
+        <h3 class="font-semibold text-gray-700 mb-3">كل محاولات الدفع</h3>
+        @foreach($application->payments as $p)
+        <p class="py-2 border-t border-gray-100 text-gray-600">{{ $p->created_at->format('Y-m-d H:i') }} — {{ $p->method_arabic }} — {{ $p->status_arabic }}{{ $p->rejection_reason ? ' — ' . $p->rejection_reason : '' }}{{ $p->transaction_id ? ' — مرجع ' . $p->transaction_id : '' }}</p>
+        @endforeach
     </div>
     @endif
 
@@ -135,7 +148,7 @@
             @method('PATCH')
             <div class="space-y-4">
                 <div class="flex flex-wrap gap-3">
-                    @foreach(['pending_payment' => 'قبول (ينتظر الدفع)', 'waitlisted' => 'قائمة انتظار', 'rejected' => 'رفض', 'submitted' => 'إعادة للمراجعة'] as $status => $label)
+                    @foreach(['pending_payment' => 'قبول (ينتظر الدفع)', 'waitlisted' => 'قائمة انتظار', 'rejected' => 'رفض', 'submitted' => 'إعادة للمراجعة', 'draft' => 'فتح للطالب ليعدّله'] as $status => $label)
                     @continue($status === 'rejected' && !auth()->user()->can('applications.reject'))
                     <label class="cursor-pointer">
                         <input type="radio" name="status" value="{{ $status }}" class="peer sr-only status-btn" required>
@@ -160,7 +173,7 @@
                     </div>
                 </div>
                 <div>
-                    <textarea name="rejection_reason" rows="2" placeholder="سبب الرفض (مطلوب عند الرفض)"
+                    <textarea name="rejection_reason" rows="2" placeholder="سبب الرفض (مطلوب عند الرفض)، أو ملاحظة للطالب عند فتح الطلب للتعديل"
                               class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300 resize-none"></textarea>
                 </div>
                 <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white px-6 py-2.5 rounded-lg text-sm font-medium">تأكيد القرار</button>

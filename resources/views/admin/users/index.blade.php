@@ -21,6 +21,7 @@
             <option value="housing_admin" {{ request('role')==='housing_admin' ? 'selected' : '' }}>مشرف سكن</option>
             <option value="finance" {{ request('role')==='finance' ? 'selected' : '' }}>الإدارة المالية</option>
             <option value="supervisor" {{ request('role')==='supervisor' ? 'selected' : '' }}>مشرف عمارة</option>
+            <option value="student" {{ request('role')==='student' ? 'selected' : '' }}>طالب</option>
         </select>
         <select name="branch_id" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
             <option value="">كل الفروع</option>

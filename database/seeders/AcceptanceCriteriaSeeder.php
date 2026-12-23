@@ -35,19 +35,6 @@ class AcceptanceCriteriaSeeder extends Seeder
 
             ['name' => 'المستوى الدراسي الأول والثاني', 'field_key' => 'level', 'operator' => 'in',
              'value' => '1,2', 'weight' => 10, 'is_mandatory' => false, 'is_active' => true],
-
-            // معايير جاهزة لكنها معطّلة
-            ['name' => 'الدخل المنخفض للأسرة (حتى 10000 ج.م)', 'field_key' => 'family_income', 'operator' => 'scale_inverse',
-             'value' => '10000', 'weight' => 20, 'is_mandatory' => false, 'is_active' => false],
-
-            ['name' => 'المسافة عن السكن الأصلي (حتى 500 كم)', 'field_key' => 'distance_km', 'operator' => 'scale',
-             'value' => '500', 'weight' => 15, 'is_mandatory' => false, 'is_active' => false],
-
-            ['name' => 'يتيم', 'field_key' => 'is_orphan', 'operator' => 'filled',
-             'value' => null, 'weight' => 20, 'is_mandatory' => false, 'is_active' => false],
-
-            ['name' => 'من ذوي الاحتياجات الخاصة', 'field_key' => 'has_disability', 'operator' => 'filled',
-             'value' => null, 'weight' => 20, 'is_mandatory' => false, 'is_active' => false],
         ];
 
         foreach ($defaults as $row) {

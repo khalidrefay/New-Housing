@@ -325,7 +325,7 @@ class DistributionService
             throw new \DomainException('الغرفة المختارة غير متاحة (صيانة/معطّلة)');
         }
         $building = $bed->room->apartment->floor->building;
-        if (!$building->is_active || $building->gender !== $gender) {
+        if (!$building?->is_active || $building->gender !== $gender) {
             throw new \DomainException('لا يمكن تسكين الطالب في عمارة مختلفة الجنس أو غير نشطة');
         }
         return $bed;

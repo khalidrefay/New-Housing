@@ -25,6 +25,7 @@
                 <label class="block text-sm font-medium text-gray-700 mb-1">رقم الهاتف</label>
                 <input type="text" name="phone" value="{{ old('phone', $user->phone) }}"
                        class="w-full border border-gray-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-300">
+                @error('phone')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
             </div>
             <div id="branch-field">
                 <label class="block text-sm font-medium text-gray-700 mb-1">الفرع <span class="text-red-500">*</span></label>
@@ -40,14 +41,33 @@
                 <label class="block text-sm font-medium text-gray-700 mb-1">الدور <span class="text-red-500">*</span></label>
                 <select name="role" required
                         class="w-full border border-gray-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-300">
+                    @if($user->isStudent())
+                    <option value="student" selected>طالب</option>
+                    @else
                     <option value="housing_admin" {{ $user->hasRole('housing_admin') ? 'selected' : '' }}>مشرف سكن</option>
                     <option value="finance" {{ $user->hasRole('finance') ? 'selected' : '' }}>الإدارة المالية</option>
                     <option value="supervisor" {{ $user->hasRole('supervisor') ? 'selected' : '' }}>مشرف عمارة</option>
                     @role('super_admin')
                     <option value="super_admin" {{ $user->hasRole('super_admin') ? 'selected' : '' }}>سوبر أدمن</option>
                     @endrole
+                    @endif
                 </select>
             </div>
+            @unless($user->isStudent())
+            <div>
+                <span class="block text-sm font-medium text-gray-700 mb-1">العمارات المُسندة (للمشرف فقط)</span>
+                <div class="border border-gray-300 rounded-lg p-3 max-h-48 overflow-y-auto space-y-1.5">
+                    @forelse($buildings as $b)
+                    <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="building_ids[]" value="{{ $b->id }}" @checked(in_array($b->id, old('building_ids', $buildings->where('supervisor_id', $user->id)->pluck('id')->all())))>
+                        {{ $b->branch?->name }} — {{ $b->name }}
+                        @if($b->supervisor)<span class="text-xs text-gray-400">(المشرف الحالي: {{ $b->supervisor->name }})</span>@endif</label>
+                    @empty
+                    <p class="text-xs text-gray-400">لا توجد عمارات بعد</p>
+                    @endforelse
+                </div>
+                <p class="text-xs text-gray-500 mt-1">تُسند فقط عمارات نفس فرع المشرف.</p>
+            </div>
+            @endunless
             <div>
                 <label class="flex items-center gap-3 cursor-pointer">
                     <input type="checkbox" name="is_active" value="1" {{ $user->is_active ? 'checked' : '' }} class="w-4 h-4 text-blue-600 rounded">

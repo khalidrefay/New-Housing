@@ -15,6 +15,7 @@
                 {{ $complaint->status_arabic }}
             </span>
             <span class="text-xs bg-gray-100 text-gray-600 px-3 py-1 rounded-full">{{ $complaint->type_arabic }}</span>
+            <span class="text-xs bg-gray-100 text-gray-600 px-3 py-1 rounded-full">أولوية {{ $complaint->priority_arabic }}</span>
         </div>
 
         <h2 class="text-xl font-bold text-gray-800 mb-2">{{ $complaint->title }}</h2>
@@ -35,8 +36,8 @@
             <p class="text-sm font-medium text-gray-600 mb-2">📸 الصور المرفقة</p>
             <div class="grid grid-cols-3 gap-3">
                 @foreach($complaint->images as $img)
-                <a href="{{ Storage::url($img) }}" target="_blank">
-                    <img src="{{ Storage::url($img) }}" class="rounded-lg border object-cover h-32 w-full hover:opacity-80 transition-opacity">
+                <a href="{{ route('complaints.image', [$complaint, $loop->index]) }}" target="_blank">
+                    <img src="{{ route('complaints.image', [$complaint, $loop->index]) }}" class="rounded-lg border object-cover h-32 w-full hover:opacity-80 transition-opacity">
                 </a>
                 @endforeach
             </div>
@@ -59,11 +60,12 @@
         <form method="POST" action="{{ route('supervisor.complaints.update-status', $complaint) }}">
             @csrf
             @method('PATCH')
+            <textarea name="admin_note" rows="2" maxlength="1000" placeholder="ملاحظة تظهر للطالب (اختياري)" class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm mb-3"></textarea>
             <div class="flex gap-3">
                 <select name="status" class="flex-1 border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300">
                     <option value="in_progress" {{ $complaint->status === 'in_progress' ? 'selected' : '' }}>جارية المعالجة</option>
                     <option value="pending_feedback" {{ $complaint->status === 'pending_feedback' ? 'selected' : '' }}>تنتظر التقييم</option>
-                    <option value="closed">مغلقة</option>
+                    @if($complaint->user_id === auth()->id())<option value="closed">مغلقة</option>@endif
                 </select>
                 <button type="submit"
                         class="bg-teal-700 hover:bg-teal-800 text-white px-5 py-2.5 rounded-lg text-sm font-medium">
@@ -73,6 +75,8 @@
         </form>
     </div>
     @endif
+
+    @include('partials.complaint-comments')
 
     <div class="text-center">
         <a href="{{ route('supervisor.complaints.index') }}" class="text-teal-600 hover:underline text-sm">

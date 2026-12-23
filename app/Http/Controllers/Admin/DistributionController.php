@@ -45,6 +45,7 @@ class DistributionController extends Controller
     {
         $beds = Bed::with(['student', 'room.apartment.floor.building'])
             ->whereNotNull('user_id')
+            ->whereHas('room.apartment.floor.building')   // مفلترة بالفرع الحالي
             ->when($request->filled('search'), fn ($q) =>
                 $q->whereHas('student', fn ($s) => $s->where('name', 'like', '%' . $request->search . '%')))
             ->orderBy('room_id')->orderBy('bed_number')
@@ -72,12 +73,14 @@ class DistributionController extends Controller
 
     public function move(Request $request, User $student)
     {
+        $this->authorizeStudent($student);
         $request->validate(['bed_id' => 'required|integer|exists:beds,id']);
         return $this->attempt(fn () => $this->service->move($student, (int) $request->bed_id), "تم نقل {$student->name}");
     }
 
     public function remove(User $student)
     {
+        $this->authorizeStudent($student);
         return $this->attempt(fn () => $this->service->remove($student, auth()->id()),
             "تمت إزالة {$student->name} من الغرفة وإعادته لقائمة الانتظار");
     }
@@ -91,6 +94,7 @@ class DistributionController extends Controller
 
     public function swap(Request $request, User $student)
     {
+        $this->authorizeStudent($student);
         $request->validate(['application_id' => 'required|integer|exists:applications,id']);
         $waiting = Application::findOrFail($request->application_id);
         return $this->attempt(fn () => $this->service->swap($student, $waiting, auth()->id()), 'تم الاستبدال بنجاح');
@@ -101,6 +105,12 @@ class DistributionController extends Controller
         $request->validate(['gender' => 'required|in:male,female']);
         $n = $this->service->promoteFromWaitlist($request->gender);
         return back()->with('success', $n ? "تمت ترقية {$n} طالب من قائمة الانتظار إلى مرحلة الدفع" : 'لا توجد سعة متاحة للترقية حالياً');
+    }
+
+    /** الطالب لا بد أن يكون مُسكَّناً في عمارة تابعة للفرع الحالي */
+    private function authorizeStudent(User $student): void
+    {
+        abort_unless(Bed::where('user_id', $student->id)->whereHas('room.apartment.floor.building')->exists(), 404);
     }
 
     private function attempt(callable $fn, string $okMessage)

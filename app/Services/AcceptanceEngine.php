@@ -31,6 +31,7 @@ class AcceptanceEngine
             'seats_male'   => null,   // null = كل المقاعد المتاحة
             'seats_female' => null,
             'spillover'    => true,   // المقاعد غير المستغلة في فئة تذهب للفئة الأخرى
+            'college_quotas' => [],   // [الكلية => نسبة مئوية]: الحد الأقصى لنصيب الكلية من المقاعد
             'payment_days' => (int) config('housing.payment_days', 3),
         ];
     }
@@ -49,6 +50,8 @@ class AcceptanceEngine
         $out['seats_male']   = $int($out['seats_male']);
         $out['seats_female'] = $int($out['seats_female']);
         $out['spillover']    = (bool) $out['spillover'];
+        $out['college_quotas'] = array_map(fn ($v) => min(100, max(0, (int) $v)),
+            array_filter((array) $out['college_quotas'], fn ($v) => $v !== null && $v !== ''));
         $out['payment_days'] = max(1, (int) $out['payment_days']);
         return $out;
     }
@@ -196,6 +199,8 @@ class AcceptanceEngine
         $limit    = $st["seats_{$gender}"];
         $seats    = $limit === null ? $capacity : min($capacity, $limit);
         $quota    = $st['new_percent'] !== null;
+        // المقاعد المتبقية لكل كلية لها نسبة محددة
+        $caps     = array_map(fn ($pct) => (int) round($seats * $pct / 100), $st['college_quotas']);
 
         $accepted = [];   // صفوف مقبولة
         $waiting  = [];   // صفوف انتظار بترتيبها
@@ -211,26 +216,25 @@ class AcceptanceEngine
             }
 
             $newSeats = (int) round($seats * $st['new_percent'] / 100);
-            $take = [
-                'new' => min($newSeats, count($groups['new'])),
-                'old' => min($seats - $newSeats, count($groups['old'])),
-            ];
+            foreach (['new' => $newSeats, 'old' => $seats - $newSeats] as $k => $n) {
+                [$taken, $groups[$k]] = $this->take($groups[$k], $n, $caps);
+                array_push($accepted, ...$taken);
+            }
             if ($st['spillover']) {
-                $left = $seats - $take['new'] - $take['old'];
                 foreach (['new', 'old'] as $k) {
-                    $give = min($left, count($groups[$k]) - $take[$k]);
-                    $take[$k] += $give;
-                    $left     -= $give;
+                    [$taken, $groups[$k]] = $this->take($groups[$k], $seats - count($accepted), $caps);
+                    array_push($accepted, ...$taken);
                 }
             }
-            foreach ($groups as $k => $g) {
-                array_push($accepted, ...array_slice($g, 0, $take[$k]));
-                array_push($waiting, ...array_slice($g, $take[$k]));
-            }
+            $waiting = array_merge($groups['new'], $groups['old']);
         } else {
-            $ranked   = $this->rank($list, $st['basis_new']);
-            $accepted = array_slice($ranked, 0, $seats);
-            $waiting  = array_slice($ranked, $seats);
+            [$accepted, $waiting] = $this->take($this->rank($list, $st['basis_new']), $seats, $caps);
+        }
+
+        // مقاعد لم تملأها الكليات المحددة النسبة: تُمنح للأعلى ترتيباً من أي كلية
+        if ($caps && $st['spillover']) {
+            [$extra, $waiting] = $this->take($waiting, $seats - count($accepted));
+            array_push($accepted, ...$extra);
         }
 
         $placed = [];
@@ -258,6 +262,28 @@ class AcceptanceEngine
             'waitlisted' => count($waiting),
             'by_kind'    => $by,
         ]];
+    }
+
+    /**
+     * يأخذ أول $n صفاً بالترتيب مع احترام سقف كل كلية ($caps يُنقَص مع كل قبول).
+     * @return array{0: array, 1: array} [المقبولون, الباقون بترتيبهم]
+     */
+    private function take(array $rows, int $n, array &$caps = []): array
+    {
+        $taken = $rest = [];
+        foreach ($rows as $r) {
+            $college = trim((string) ($r['app']->form_data['college'] ?? ''));
+            $capped  = array_key_exists($college, $caps);
+            if (count($taken) >= $n || ($capped && $caps[$college] <= 0)) {
+                $rest[] = $r;
+                continue;
+            }
+            if ($capped) {
+                $caps[$college]--;
+            }
+            $taken[] = $r;
+        }
+        return [$taken, $rest];
     }
 
     private function rank(array $rows, string $basis): array

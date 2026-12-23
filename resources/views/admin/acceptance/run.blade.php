@@ -86,6 +86,17 @@
         </div>
     </div>
 
+    @php $quotas = old('college_quotas', $settings['college_quotas'] ?? []); @endphp
+    <details class="border border-gray-200 rounded-lg p-4" @if(array_filter($quotas, fn ($v) => filled($v))) open @endif>
+        <summary class="text-sm font-medium text-gray-700 cursor-pointer">نسبة المقاعد لكل كلية (اختياري)</summary>
+        <p class="text-xs text-gray-500 my-3">النسبة هي الحد الأقصى لنصيب الكلية من مقاعد كل جنس. الكلية بلا نسبة تنافس على الباقي. لو بقيت مقاعد شاغرة وخيار منح الفائض مفعّل، تذهب للأعلى ترتيباً.</p>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            @foreach($colleges as $c)
+            <label class="text-xs text-gray-600">{{ $c }}<input type="number" name="college_quotas[{{ $c }}]" min="0" max="100" value="{{ $quotas[$c] ?? '' }}" placeholder="%" class="block mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"></label>
+            @endforeach
+        </div>
+    </details>
+
     <div class="flex flex-wrap gap-3 items-center">
         <button name="mode" value="preview" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-5 py-2 rounded-lg text-sm font-medium">معاينة بدون حفظ</button>
         <button name="mode" value="apply" onclick="return confirm('سيتم حفظ النتائج وتغيير حالات الطلبات. متابعة؟')"
@@ -186,6 +197,7 @@
                 <td class="px-4 py-3 text-xs text-gray-600">
                     {{ isset($st['new_percent']) && $st['new_percent'] !== null ? 'جدد ' . $st['new_percent'] . '% / قدامى ' . (100 - $st['new_percent']) . '%' : 'بدون حصص' }}
                     · {{ $bases[$st['basis_new'] ?? 'score'] ?? '' }}
+                    @if(!empty($st['college_quotas'])) · {{ collect($st['college_quotas'])->map(fn ($p, $c) => $c . ' ' . $p . '%')->implode('، ') }} @endif
                     @if(!empty($st['min_score'])) · حد أدنى {{ $st['min_score'] }} @endif
                 </td>
                 <td class="px-4 py-3 text-xs text-gray-600">

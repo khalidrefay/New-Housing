@@ -5,11 +5,15 @@ use App\Http\Controllers\Supervisor\DashboardController;
 use App\Http\Controllers\Supervisor\AttendanceController;
 use App\Http\Controllers\Supervisor\ComplaintController;
 use App\Http\Controllers\Supervisor\ReportController;
+use App\Http\Controllers\Supervisor\StudentController;
 
 Route::prefix('supervisor')->name('supervisor.')->middleware(['auth', 'active', 'role:supervisor'])->group(function () {
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Students
+    Route::get('/students', [StudentController::class, 'index'])->name('students.index');
 
     // Attendance
     Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');

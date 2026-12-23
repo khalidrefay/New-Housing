@@ -57,7 +57,8 @@
             $occupied = $beds->whereNotNull('user_id')->count();
             $total    = $beds->count();
         @endphp
-        <div class="flex items-center justify-between bg-gray-50 rounded px-3 py-1.5 text-xs">
+        <div class="bg-gray-50 rounded px-3 py-1.5 text-xs">
+        <div class="flex items-center justify-between">
             <span>غرفة {{ $room->room_number }} ({{ $room->type_arabic }})</span>
             <div class="flex items-center gap-1">
                 @foreach($beds as $bed)
@@ -68,6 +69,19 @@
                 </span>
                 @endforeach
             </div>
+        </div>
+        @can('buildings.manage')
+        @php $off = in_array($room->status, ['maintenance', 'inactive'], true); @endphp
+        <form method="POST" action="{{ route('admin.rooms.update-status', $room) }}" class="mt-1.5">
+            @csrf @method('PATCH')
+            <select name="status" onchange="this.form.submit()" aria-label="حالة الغرفة {{ $room->room_number }}"
+                    class="w-full border rounded px-1.5 py-1 {{ $off ? 'border-amber-400 bg-amber-50 text-amber-800' : 'border-gray-200 text-gray-500' }}">
+                <option value="available" @selected(!$off)>{{ $off ? 'إعادة للخدمة' : $room->status_arabic }}</option>
+                <option value="maintenance" @selected($room->status === 'maintenance')>صيانة</option>
+                <option value="inactive" @selected($room->status === 'inactive')>معطّلة</option>
+            </select>
+        </form>
+        @endcan
         </div>
         @endforeach
         </div>

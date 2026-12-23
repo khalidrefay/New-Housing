@@ -4,8 +4,10 @@ namespace App\Models;
 use App\Models\Concerns\BelongsToBranch;
 use Illuminate\Database\Eloquent\Model;
 
-class AcceptanceCriterion extends Model
+class AcceptanceCriterion extends Model implements \OwenIt\Auditing\Contracts\Auditable
 {
+    use \OwenIt\Auditing\Auditable;
+
     use BelongsToBranch;
 
     /** المعايير العامة (بلا فرع) تسري على كل الفروع */

@@ -13,6 +13,8 @@
                 {{ $complaint->status_arabic }}
             </span>
             <span class="text-xs bg-gray-100 text-gray-600 px-3 py-1 rounded-full">{{ $complaint->type_arabic }}</span>
+            <span class="text-xs bg-gray-100 text-gray-600 px-3 py-1 rounded-full">أولوية {{ $complaint->priority_arabic }}</span>
+            @if($complaint->responseHours() !== null)<span class="text-xs text-gray-400">أول استجابة بعد {{ $complaint->responseHours() }} ساعة</span>@endif
         </div>
 
         <h2 class="text-xl font-bold text-gray-800 mb-2">{{ $complaint->title }}</h2>
@@ -32,8 +34,8 @@
             <p class="text-sm font-medium text-gray-600 mb-2">📸 الصور</p>
             <div class="grid grid-cols-3 gap-3">
                 @foreach($complaint->images as $img)
-                <a href="{{ Storage::url($img) }}" target="_blank">
-                    <img src="{{ Storage::url($img) }}" class="rounded-lg border object-cover h-32 w-full hover:opacity-80">
+                <a href="{{ route('complaints.image', [$complaint, $loop->index]) }}" target="_blank">
+                    <img src="{{ route('complaints.image', [$complaint, $loop->index]) }}" class="rounded-lg border object-cover h-32 w-full hover:opacity-80">
                 </a>
                 @endforeach
             </div>
@@ -49,7 +51,13 @@
             @csrf
             @method('PATCH')
             <div class="space-y-4">
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 mb-1">الأولوية</label>
+                        <select name="priority" class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm">
+                            @foreach(\App\Models\Complaint::PRIORITIES as $k => $l)<option value="{{ $k }}" @selected($complaint->priority === $k)>{{ $l }}</option>@endforeach
+                        </select>
+                    </div>
                     <div>
                         <label class="block text-xs font-medium text-gray-500 mb-1">الحالة الجديدة</label>
                         <select name="status" class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
@@ -73,7 +81,9 @@
                 <div>
                     <label class="block text-xs font-medium text-gray-500 mb-1">ملاحظة الإدارة</label>
                     <textarea name="admin_note" rows="3"
-                              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300 resize-none">{{ $complaint->admin_note }}</textarea>
+                              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300 resize-none">{{ old('admin_note', $complaint->admin_note) }}</textarea>
+                    <p class="text-xs text-gray-400 mt-1">تظهر للطالب، ومطلوبة عند الرفض</p>
+                    @error('admin_note')<p class="text-red-600 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
                 <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white px-6 py-2.5 rounded-lg text-sm font-medium">
                     حفظ التغييرات
@@ -82,6 +92,8 @@
         </form>
     </div>
     @endcan
+
+    @include('partials.complaint-comments')
 
     <div class="text-center">
         <a href="{{ route('admin.complaints.index') }}" class="text-blue-600 hover:underline text-sm">← العودة للشكاوى</a>

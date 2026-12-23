@@ -3,8 +3,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class FormField extends Model
+class FormField extends Model implements \OwenIt\Auditing\Contracts\Auditable
 {
+    use \OwenIt\Auditing\Auditable;
+
     public const TYPES = [
         'text' => 'نص قصير', 'number' => 'رقم', 'email' => 'بريد إلكتروني', 'tel' => 'هاتف',
         'textarea' => 'نص طويل', 'select' => 'قائمة منسدلة', 'file' => 'ملف / صورة',

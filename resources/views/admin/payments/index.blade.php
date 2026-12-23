@@ -6,7 +6,7 @@
 
 {{-- تبويبات الحالة --}}
 <div class="flex gap-2 mb-6 flex-wrap">
-    @foreach(['all'=>'الكل','receipt_uploaded'=>'بانتظار التأكيد','confirmed'=>'مؤكدة','rejected'=>'مرفوضة'] as $val=>$label)
+    @foreach(['all'=>'الكل','receipt_uploaded'=>'بانتظار التأكيد','confirmed'=>'مؤكدة','rejected'=>'مرفوضة','processing'=>'جارية إلكترونياً','failed'=>'فاشلة'] as $val=>$label)
     <a href="{{ request()->fullUrlWithQuery(['status' => $val === 'all' ? '' : $val]) }}"
        class="px-4 py-2 rounded-lg text-sm font-medium transition-colors
               {{ (request('status','') === ($val==='all'?'':$val)) ? 'bg-slate-800 text-white' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50' }}">
@@ -56,7 +56,7 @@
                         @if($payment->status === 'receipt_uploaded' && $payment->method === 'manual')
                         <div class="flex gap-2">
                             @if($payment->receipt_path)
-                            <a href="{{ Storage::url($payment->receipt_path) }}" target="_blank"
+                            <a href="{{ route('admin.payments.receipt', $payment) }}" target="_blank"
                                class="text-xs text-gray-500 hover:underline">📄 إيصال</a>
                             @endif
                             <form method="POST" action="{{ route('admin.payments.confirm', $payment) }}" class="inline">
@@ -72,8 +72,10 @@
                                 <button class="text-xs bg-red-100 hover:bg-red-200 text-red-700 px-2 py-1 rounded">رفض</button>
                             </form>
                         </div>
+                        @elseif($payment->receipt_path)
+                        <a href="{{ route('admin.payments.receipt', $payment) }}" target="_blank" class="text-xs text-gray-500 hover:underline">📄 إيصال</a>
                         @else
-                        <span class="text-xs text-gray-400">—</span>
+                        <span class="text-xs text-gray-400">{{ $payment->transaction_id ? 'مرجع ' . $payment->transaction_id : '—' }}</span>
                         @endif
                     </td>
                 </tr>

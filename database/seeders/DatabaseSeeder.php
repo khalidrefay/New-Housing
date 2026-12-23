@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             RolesAndPermissionsSeeder::class,
             AcceptanceCriteriaSeeder::class,
             FormFieldsSeeder::class,
+            HousingSeasonSeeder::class,
         ]);
     }
 }

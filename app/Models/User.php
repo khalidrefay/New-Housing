@@ -7,9 +7,12 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable
+class User extends Authenticatable implements \OwenIt\Auditing\Contracts\Auditable
 {
-    use HasFactory, Notifiable, HasRoles;
+    use HasFactory, Notifiable, HasRoles, \OwenIt\Auditing\Auditable;
+
+    /** لا تُكتب في سجل التدقيق */
+    protected $auditExclude = ['password', 'remember_token', 'last_login_at'];
 
     /*
     |--------------------------------------------------------------------------
@@ -105,6 +108,12 @@ class User extends Authenticatable
     public function applications()
     {
         return $this->hasMany(\App\Models\Application::class);
+    }
+
+    /** آخر طلب سكن للطالب */
+    public function latestApplication()
+    {
+        return $this->hasOne(\App\Models\Application::class)->latest('id');
     }
 
     // الطالب → السرير المُخصَّص له

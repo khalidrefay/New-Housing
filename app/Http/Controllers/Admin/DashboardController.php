@@ -14,7 +14,7 @@ class DashboardController extends Controller
     {
         $stats = [
             // ── الطلبات ──────────────────────────────────────────────
-            'total_applications'     => Application::count(),
+            'total_applications'     => Application::where('status', '!=', 'draft')->count(),
             'submitted_applications' => Application::where('status','submitted')->count(),
             'accepted_applications'  => Application::where('status','accepted')->count(),
             'waitlisted'             => Application::where('status','waitlisted')->count(),

@@ -3,8 +3,10 @@ namespace App\Models;
 use App\Models\Concerns\BelongsToBranch;
 use Illuminate\Database\Eloquent\Model;
 
-class Application extends Model
+class Application extends Model implements \OwenIt\Auditing\Contracts\Auditable
 {
+    use \OwenIt\Auditing\Auditable;
+
     use BelongsToBranch;
 
     protected $fillable = [
@@ -22,7 +24,9 @@ class Application extends Model
     public function student()  { return $this->belongsTo(User::class, 'user_id'); }
     public function reviewer() { return $this->belongsTo(User::class, 'reviewed_by'); }
     public function season()   { return $this->belongsTo(HousingSeason::class, 'housing_season_id'); }
-    public function payment()  { return $this->hasOne(Payment::class); }
+    /** آخر محاولة دفع */
+    public function payment()  { return $this->hasOne(Payment::class)->latest('id'); }
+    public function payments() { return $this->hasMany(Payment::class)->latest('id'); }
 
     /**
      * نوع المتقدم: 'new' (جديد) | 'old' (قديم) | null (غير محدد).

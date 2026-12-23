@@ -29,6 +29,9 @@
                class="sidebar-link {{ request()->routeIs('supervisor.dashboard') ? 'active' : '' }}">
                 <x-icon name="home"/> الرئيسية
             </a>
+            <a href="{{ route('supervisor.students.index') }}" class="sidebar-link {{ request()->routeIs('supervisor.students.*') ? 'active' : '' }}">
+                <x-icon name="users"/> الطلاب
+            </a>
             <div class="pt-2 pb-1 px-4 text-teal-500 text-xs font-semibold uppercase tracking-wider">الحضور</div>
             <a href="{{ route('supervisor.attendance.index') }}"
                class="sidebar-link {{ request()->routeIs('supervisor.attendance.index') ? 'active' : '' }}">
@@ -75,7 +78,7 @@
         {{-- Top bar --}}
         <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between sticky top-0 z-10">
             <h2 class="font-bold text-gray-800 text-lg">@yield('page-title', 'الرئيسية')</h2>
-            <span class="text-sm text-gray-400">{{ now()->format('l، j F Y') }}</span>
+            <div class="flex items-center gap-4"><span class="text-sm text-gray-400">{{ now()->translatedFormat('l، j F Y') }}</span><x-bell/></div>
         </header>
 
         {{-- Flash messages --}}
