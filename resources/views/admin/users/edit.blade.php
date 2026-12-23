@@ -69,7 +69,7 @@
         <div class="flex gap-3 mt-6">
             <button type="submit"
                     class="flex-1 bg-slate-800 hover:bg-slate-900 text-white py-2.5 rounded-lg font-medium">
-                💾 حفظ التعديلات
+                <x-icon name="tick" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>حفظ التعديلات
             </button>
             <a href="{{ route('admin.users.index') }}"
                class="flex-1 text-center border border-gray-300 text-gray-700 py-2.5 rounded-lg hover:bg-gray-50">

@@ -6,7 +6,7 @@
 
 @if(session('success'))
 <div class="bg-green-50 border border-green-300 rounded-xl p-4 mb-6 flex items-center gap-3">
-    <span>✅</span>
+    <span><x-icon name="check" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/></span>
     <p class="text-green-800">{{ session('success') }}</p>
 </div>
 @endif
@@ -32,7 +32,7 @@
     </form>
     <a href="{{ route('admin.users.create') }}"
        class="bg-slate-800 hover:bg-slate-900 text-white px-5 py-2 rounded-lg text-sm font-medium flex items-center gap-2">
-        ➕ مستخدم جديد
+        <x-icon name="plus" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>مستخدم جديد
     </a>
 </div>
 
@@ -102,7 +102,7 @@
                 @empty
                 <tr>
                     <td colspan="6" class="px-4 py-16 text-center text-gray-400">
-                        <p class="text-4xl mb-3">👥</p>
+                        <x-icon name="users" class="w-10 h-10 mx-auto mb-3 text-gray-300"/>
                         <p>لا يوجد مستخدمون</p>
                     </td>
                 </tr>

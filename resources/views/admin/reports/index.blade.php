@@ -53,7 +53,7 @@
                 <td class="px-4 py-3">
                     <div class="flex items-center gap-2">
                         <div class="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-blue-600" style="width: {{ $o['rate'] }}%"></div></div>
-                        <span class="text-xs text-gray-600 w-12">{{ $o['rate'] }}%</span>
+                        <span class="text-xs text-gray-600 w-12" dir="ltr">{{ $o['rate'] }}%</span>
                     </div>
                 </td>
             </tr>
@@ -85,7 +85,7 @@
                     <td class="px-4 py-3 text-green-700">{{ $row->present }}</td>
                     <td class="px-4 py-3 text-red-700">{{ $row->absent }}</td>
                     <td class="px-4 py-3 text-amber-700">{{ $row->excused }}</td>
-                    <td class="px-4 py-3 font-semibold {{ $rate >= 75 ? 'text-green-600' : ($rate >= 50 ? 'text-yellow-600' : 'text-red-600') }}">{{ $rate }}%</td>
+                    <td class="px-4 py-3 font-semibold {{ $rate >= 75 ? 'text-green-600' : ($rate >= 50 ? 'text-yellow-600' : 'text-red-600') }}" dir="ltr">{{ $rate }}%</td>
                 </tr>
             @empty
                 <tr><td colspan="5" class="px-4 py-10 text-center text-gray-400">لا يوجد حضور مسجّل في هذا الشهر</td></tr>

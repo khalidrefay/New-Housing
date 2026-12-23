@@ -17,13 +17,13 @@
     </div>
     <a href="{{ route('supervisor.complaints.create') }}"
        class="bg-teal-700 hover:bg-teal-800 text-white px-5 py-2 rounded-lg text-sm font-medium flex items-center gap-2">
-        ➕ شكوى جديدة
+        <x-icon name="plus" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>شكوى جديدة
     </a>
 </div>
 
 @if(session('success'))
 <div class="bg-green-50 border border-green-300 rounded-xl p-4 mb-6 flex items-center gap-3">
-    <span>✅</span>
+    <span><x-icon name="check" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/></span>
     <p class="text-green-800">{{ session('success') }}</p>
 </div>
 @endif
@@ -46,9 +46,9 @@
                 <h3 class="font-semibold text-gray-800 mb-1">{{ $complaint->title }}</h3>
                 <p class="text-sm text-gray-500 line-clamp-2">{{ $complaint->body }}</p>
                 <div class="flex items-center gap-4 mt-2 text-xs text-gray-400">
-                    <span>🏢 {{ $complaint->building->name }}</span>
-                    <span>👤 {{ $complaint->reporter->name }}</span>
-                    <span>🕐 {{ $complaint->created_at->diffForHumans() }}</span>
+                    <span><x-icon name="building" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>{{ $complaint->building->name }}</span>
+                    <span><x-icon name="user" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>{{ $complaint->reporter->name }}</span>
+                    <span><x-icon name="clock" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>{{ $complaint->created_at->diffForHumans() }}</span>
                 </div>
             </div>
             <a href="{{ route('supervisor.complaints.show', $complaint) }}"
@@ -59,7 +59,7 @@
     </div>
     @empty
     <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-16 text-center">
-        <p class="text-5xl mb-4">🔧</p>
+        <x-icon name="wrench" class="w-12 h-12 mx-auto mb-3 text-gray-300"/>
         <p class="text-gray-500">لا توجد شكاوى</p>
     </div>
     @endforelse

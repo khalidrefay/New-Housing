@@ -95,6 +95,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'active', 'role:supe
     Route::middleware(['permission:distribution.run', 'branch.required'])->prefix('distribution')->name('distribution.')->group(function () {
         Route::get('/', [DistributionController::class, 'index'])->name('index');
         Route::post('/run', [DistributionController::class, 'run'])->name('run');
+        // تحديث الصفحة (F5) أو الرجوع إليها يفتح الرابط بـ GET؛ نعيده لصفحة التوزيع بدل خطأ 405
+        Route::get('/run', fn () => redirect()->route('admin.distribution.index'));
+        Route::get('/export', [DistributionController::class, 'export'])->name('export');
+        Route::post('/export-plan', [DistributionController::class, 'exportPlan'])->name('export-plan');
     });
     Route::middleware(['permission:distribution.manual-edit', 'branch.required'])->prefix('distribution')->name('distribution.')->group(function () {
         Route::get('/manual', [DistributionController::class, 'manual'])->name('manual');

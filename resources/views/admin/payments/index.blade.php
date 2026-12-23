@@ -36,7 +36,7 @@
                 <tr class="hover:bg-gray-50">
                     <td class="px-4 py-3">
                         <p class="font-medium">{{ $payment->application->student->name }}</p>
-                        <p class="text-xs text-gray-400">طلب #{{ $payment->application_id }}</p>
+                        <p class="text-xs text-gray-400">طلب <span dir="ltr" class="inline-block">#{{ $payment->application_id }}</span></p>
                     </td>
                     <td class="px-4 py-3 font-bold text-gray-800">{{ number_format($payment->amount) }} ج.م</td>
                     <td class="px-4 py-3">
@@ -57,7 +57,7 @@
                         <div class="flex gap-2">
                             @if($payment->receipt_path)
                             <a href="{{ Storage::url($payment->receipt_path) }}" target="_blank"
-                               class="text-xs text-gray-500 hover:underline">📄 إيصال</a>
+                               class="text-xs text-gray-500 hover:underline"><x-icon name="document" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>إيصال</a>
                             @endif
                             <form method="POST" action="{{ route('admin.payments.confirm', $payment) }}" class="inline">
                                 @csrf
@@ -80,7 +80,7 @@
                 @empty
                 <tr>
                     <td colspan="6" class="px-4 py-16 text-center text-gray-400">
-                        <p class="text-4xl mb-3">💳</p>
+                        <x-icon name="card" class="w-10 h-10 mx-auto mb-3 text-gray-300"/>
                         <p>لا توجد مدفوعات</p>
                     </td>
                 </tr>

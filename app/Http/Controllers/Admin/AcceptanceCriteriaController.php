@@ -66,8 +66,10 @@ class AcceptanceCriteriaController extends Controller
             'name'         => 'nullable|string|max:100',
             'min_score'    => 'nullable|numeric|min:0',
             'new_percent'  => 'nullable|integer|between:0,100',
-            'basis_new'    => ['required', Rule::in(array_keys(AcceptanceEngine::BASES))],
-            'basis_old'    => ['nullable', Rule::in(array_keys(AcceptanceEngine::BASES))],
+            'priority_new'   => 'required|array|min:1|max:7',
+            'priority_new.*' => ['string', Rule::in(array_keys(AcceptanceEngine::PRIORITIES))],
+            'priority_old'   => 'nullable|array|max:7',
+            'priority_old.*' => ['string', Rule::in(array_keys(AcceptanceEngine::PRIORITIES))],
             'seats_male'   => 'nullable|integer|min:0',
             'seats_female' => 'nullable|integer|min:0',
             'payment_days' => 'required|integer|min:1|max:60',
@@ -95,7 +97,7 @@ class AcceptanceCriteriaController extends Controller
                 'female' => $distribution->capacity('female'),
             ] : null,
             'rounds'   => AdmissionRound::with('creator')->latest('id')->limit(10)->get(),
-            'bases'    => AcceptanceEngine::BASES,
+            'priorities' => AcceptanceEngine::PRIORITIES,
         ];
     }
 

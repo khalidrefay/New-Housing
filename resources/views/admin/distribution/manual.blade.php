@@ -5,12 +5,12 @@
 @section('content')
 @php $genderLabel = ['male' => 'ذكور', 'female' => 'إناث']; @endphp
 
-<div class="mb-4"><a href="{{ route('admin.distribution.index') }}" class="text-sm text-blue-600 hover:underline">← التوزيع التلقائي</a></div>
+<div class="mb-4"><a href="{{ route('admin.distribution.index') }}" class="text-sm text-blue-600 hover:underline"><x-icon name="chevron-right" class="w-3.5 h-3.5 inline-block ml-1 align-text-bottom"/>التوزيع التلقائي</a></div>
 
 {{-- قائمة الانتظار --}}
 <div class="bg-white rounded-xl border border-gray-200 shadow-sm mb-8 overflow-hidden">
     <div class="px-5 py-4 border-b border-gray-100 flex flex-wrap justify-between items-center gap-3">
-        <h3 class="font-semibold text-gray-700">⏳ قائمة الانتظار</h3>
+        <h3 class="font-semibold text-gray-700"><x-icon name="clock" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>قائمة الانتظار</h3>
         <div class="flex gap-2">
             @foreach($genderLabel as $g => $label)
             <form method="POST" action="{{ route('admin.distribution.promote') }}">
@@ -47,7 +47,7 @@
 {{-- المُسكَّنون --}}
 <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
     <div class="px-5 py-4 border-b border-gray-100 flex flex-wrap justify-between items-center gap-3">
-        <h3 class="font-semibold text-gray-700">🏠 الطلاب المُسكَّنون</h3>
+        <h3 class="font-semibold text-gray-700"><x-icon name="home" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>الطلاب المُسكَّنون</h3>
         <form method="GET" class="flex gap-2">
             <input type="text" name="search" value="{{ request('search') }}" placeholder="بحث بالاسم..."
                    class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm">

@@ -187,7 +187,7 @@ class RolesAndPermissionsSeeder extends Seeder
         }
         // --- Output ---
         $this->command->info('');
-        $this->command->info('✅  تم إنشاء الأدوار والصلاحيات والمستخدمين الافتراضيين');
+        $this->command->info('تم إنشاء الأدوار والصلاحيات والمستخدمين الافتراضيين');
         $this->command->table(['الدور', 'الإيميل', 'كلمة المرور', 'الفرع'], $rows);
     }
 }

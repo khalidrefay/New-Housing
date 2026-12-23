@@ -1,19 +1,19 @@
 @extends('layouts.supervisor')
 @section('title', 'تسجيل الحضور')
-@section('page-title', 'تسجيل الحضور — ' . \Carbon\Carbon::parse($date)->format('j F Y'))
+@section('page-title', 'تسجيل الحضور — ' . \Carbon\Carbon::parse($date)->translatedFormat('j F Y'))
 
 @section('content')
 
 @if(session('success'))
 <div class="bg-green-50 border border-green-300 rounded-xl p-4 mb-6 flex items-center gap-3">
-    <span class="text-xl">✅</span>
+    <span class="text-xl"><x-icon name="check" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/></span>
     <p class="text-green-800 font-medium">{{ session('success') }}</p>
 </div>
 @endif
 
 @if($errors->has('error'))
 <div class="bg-red-50 border border-red-300 rounded-xl p-4 mb-6 flex items-center gap-3">
-    <span class="text-xl">❌</span>
+    <span class="text-xl"><x-icon name="x" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/></span>
     <p class="text-red-800 font-medium">{{ $errors->first('error') }}</p>
 </div>
 @endif
@@ -46,15 +46,15 @@
 
     <div class="bg-white rounded-xl border border-gray-200 shadow-sm mb-6 overflow-hidden">
         <div class="bg-teal-700 text-white px-5 py-4 flex items-center justify-between">
-            <h2 class="font-bold text-lg">🏢 {{ $building->name }}</h2>
+            <h2 class="font-bold text-lg"><x-icon name="building" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>{{ $building->name }}</h2>
             <div class="flex gap-2">
                 <button type="button" onclick="markAll('present')"
                         class="text-xs bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg">
-                    ✅ تحديد الكل حاضر
+                    <x-icon name="check" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>تحديد الكل حاضر
                 </button>
                 <button type="button" onclick="markAll('absent')"
                         class="text-xs bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg">
-                    ❌ تحديد الكل غائب
+                    <x-icon name="x" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>تحديد الكل غائب
                 </button>
             </div>
         </div>
@@ -73,7 +73,7 @@
                 </div>
 
                 <div class="flex gap-2">
-                    @foreach(['present' => ['✅', 'green'], 'absent' => ['❌', 'red'], 'excused' => ['📋', 'orange']] as $status => [$icon, $color])
+                    @foreach(['present' => ['check', 'green'], 'absent' => ['x', 'red'], 'excused' => ['clipboard', 'orange']] as $status => [$icon, $color])
                     <label class="cursor-pointer status-label">
                         <input type="radio" name="attendance[{{ $student->id }}][status]"
                                value="{{ $status }}" class="sr-only status-radio"
@@ -81,7 +81,7 @@
                         <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border text-sm font-medium transition-all
                                      {{ $status === 'present' ? "bg-{$color}-50 border-{$color}-300 text-{$color}-700" : 'border-gray-200 text-gray-400 bg-white' }}"
                               data-color="{{ $color }}">
-                            {{ $icon }} {{ $status === 'present' ? 'حاضر' : ($status === 'absent' ? 'غائب' : 'معذور') }}
+                            <x-icon :name="$icon" class="w-4 h-4"/> {{ $status === 'present' ? 'حاضر' : ($status === 'absent' ? 'غائب' : 'معذور') }}
                         </span>
                     </label>
                     @endforeach
@@ -95,7 +95,7 @@
             </div>
             @empty
             <div class="px-5 py-10 text-center text-gray-400">
-                <p class="text-3xl mb-2">🏠</p>
+                <x-icon name="home" class="w-8 h-8 mb-2 opacity-70"/>
                 <p>لا يوجد طلاب مسجلون في هذه العمارة</p>
             </div>
             @endforelse
@@ -106,7 +106,7 @@
     <div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
         <button type="submit"
                 class="bg-teal-700 hover:bg-teal-800 text-white font-bold px-10 py-3 rounded-xl shadow-lg flex items-center gap-2 transition-colors">
-            💾 حفظ الحضور
+            <x-icon name="tick" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>حفظ الحضور
         </button>
     </div>
     <div class="pb-20"></div>

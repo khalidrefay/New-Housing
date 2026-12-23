@@ -75,7 +75,7 @@
         {{-- Top bar --}}
         <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between sticky top-0 z-10">
             <h2 class="font-bold text-gray-800 text-lg">@yield('page-title', 'الرئيسية')</h2>
-            <span class="text-sm text-gray-400">{{ now()->format('l، j F Y') }}</span>
+            <span class="text-sm text-gray-400">{{ now()->translatedFormat('l، j F Y') }}</span>
         </header>
 
         {{-- Flash messages --}}

@@ -59,18 +59,26 @@ class ApplicationController extends Controller
     public function updateStatus(Request $request, Application $application)
     {
         $data = $request->validate([
-            'status'           => 'required|in:accepted,rejected,waitlisted,pending_payment,submitted',
+            'status'           => 'nullable|in:accepted,rejected,waitlisted,pending_payment,submitted',
             'rejection_reason' => 'required_if:status,rejected|nullable|string|max:500',
             'applicant_type'   => 'nullable|in:new,old,none',
             'payment_days'     => 'nullable|integer|min:1|max:60',
         ]);
 
+        // لا قرار ولا تغيير في النوع ⇒ لا شيء لتنفيذه
+        if (empty($data['status']) && empty($data['applicant_type'])) {
+            return back()->with('error', 'اختر قراراً (قبول / انتظار / رفض / إعادة للمراجعة) أو غيّر نوع الطالب أولاً');
+        }
+
         // الرفض له صلاحية مستقلة عن المراجعة (قبول / انتظار)
-        abort_if($data['status'] === 'rejected' && !auth()->user()->can('applications.reject'), 403, 'ليس لديك صلاحية رفض الطلبات');
+        abort_if(($data['status'] ?? null) === 'rejected' && !auth()->user()->can('applications.reject'), 403, 'ليس لديك صلاحية رفض الطلبات');
 
         try {
             if (isset($data['applicant_type'])) {
                 $this->decisions->setKind($application, $data['applicant_type'] === 'none' ? null : $data['applicant_type']);
+            }
+            if (empty($data['status'])) {
+                return back()->with('success', 'تم تحديث نوع الطالب');
             }
             $warning = $this->decisions->decide($application->fresh('student'), $data['status'], $data['rejection_reason'] ?? null,
                 auth()->id(), $data['payment_days'] ?? null);
@@ -90,6 +98,7 @@ class ApplicationController extends Controller
             'action'           => 'required|in:pending_payment,waitlisted,rejected,submitted',
             'rejection_reason' => 'required_if:action,rejected|nullable|string|max:500',
             'payment_days'     => 'nullable|integer|min:1|max:60',
+            'redirect_to'      => 'nullable|in:applications,waitlist',
         ]);
         abort_if($data['action'] === 'rejected' && !auth()->user()->can('applications.reject'), 403, 'ليس لديك صلاحية رفض الطلبات');
 
@@ -104,7 +113,12 @@ class ApplicationController extends Controller
             }
         }
 
-        $back = back()->with('success', "تم تحديث {$ok} طلب");
+        $back = match ($data['redirect_to'] ?? null) {
+            'applications' => redirect()->route('admin.applications.index', ['status' => $data['action'] === 'submitted' ? 'submitted' : $data['action'], 'sort' => 'score']),
+            'waitlist'     => redirect()->route('admin.waitlist.index'),
+            default        => back(),
+        };
+        $back = $back->with('success', "تم تحديث {$ok} طلب");
         return $errors ? $back->with('error', implode(' | ', array_unique($errors))) : $back;
     }
 

@@ -105,7 +105,7 @@ class AttendanceController extends Controller
         return redirect()->route('supervisor.attendance.index', [
             'building_id' => $data['building_id'],
             'date'        => $data['date'],
-        ])->with('success', 'تم حفظ سجل الحضور بنجاح ✅');
+        ])->with('success', 'تم حفظ سجل الحضور بنجاح');
     }
 
     /**

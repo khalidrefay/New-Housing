@@ -9,13 +9,22 @@ use Illuminate\Support\Facades\DB;
 
 class AcceptanceEngine
 {
-    /** أساس ترتيب المتقدمين داخل كل فئة */
-    public const BASES = [
-        'score'      => 'النقاط حسب معايير القبول',
-        'first_come' => 'أسبقية التقديم',
-        'random'     => 'قرعة عشوائية',
+    /**
+     * معايير ترتيب المتقدمين. الأدمن يختار منها قائمة مرتبة بالأولوية:
+     * الأول يحسم، وعند التساوي ننتقل للثاني، وهكذا.
+     */
+    public const PRIORITIES = [
+        'score'               => 'النقاط حسب معايير القبول (الأعلى أولاً)',
+        'first_come'          => 'أسبقية التقديم (الأقدم أولاً)',
+        'gpa'                 => 'المعدل التراكمي GPA (الأعلى أولاً)',
+        'high_school_percent' => 'نسبة الثانوية العامة (الأعلى أولاً)',
+        'distance_km'         => 'المسافة عن السكن الأصلي (الأبعد أولاً)',
+        'family_income'       => 'دخل الأسرة (الأقل أولاً)',
+        'random'              => 'قرعة عشوائية (للفصل بين المتساوين)',
     ];
 
+    /** حقول رقمية في form_data: [اتجاه الترتيب: -1 تنازلي، 1 تصاعدي] */
+    private const NUMERIC_KEYS = ['gpa' => -1, 'high_school_percent' => -1, 'distance_km' => -1, 'family_income' => 1];
     public function __construct(private DistributionService $distribution) {}
 
     // ───────────────────────── الإعدادات ─────────────────────────
@@ -26,8 +35,8 @@ class AcceptanceEngine
             'name'         => null,
             'min_score'    => null,   // يُطبَّق على الفئات المرتّبة بالنقاط فقط
             'new_percent'  => null,   // null = بدون حصص (الجميع في ترتيب واحد)
-            'basis_new'    => 'score',
-            'basis_old'    => null,   // null = نفس أساس الجدد
+            'priority_new' => ['score', 'first_come'], // قائمة مرتبة بالأولوية (للجدد، وللجميع عند عدم وجود حصص)
+            'priority_old' => null,   // null = نفس ترتيب الجدد
             'seats_male'   => null,   // null = كل المقاعد المتاحة
             'seats_female' => null,
             'spillover'    => true,   // المقاعد غير المستغلة في فئة تذهب للفئة الأخرى
@@ -44,13 +53,25 @@ class AcceptanceEngine
         $out['name']         = filled($out['name']) ? trim((string) $out['name']) : null;
         $out['min_score']    = ($out['min_score'] === null || $out['min_score'] === '') ? null : (float) $out['min_score'];
         $out['new_percent']  = ($out['new_percent'] === null || $out['new_percent'] === '') ? null : min(100, max(0, (int) $out['new_percent']));
-        $out['basis_new']    = array_key_exists($out['basis_new'], self::BASES) ? $out['basis_new'] : 'score';
-        $out['basis_old']    = ($out['basis_old'] && array_key_exists($out['basis_old'], self::BASES)) ? $out['basis_old'] : null;
+        // توافق مع الجولات القديمة المحفوظة بـ basis_new/basis_old
+        $legacy = fn ($b) => $b ? array_values(array_unique([$b, 'first_come'])) : null;
+        $out['priority_new'] = self::cleanPriority($in['priority_new'] ?? $legacy($in['basis_new'] ?? null)) ?? $d['priority_new'];
+        $out['priority_old'] = self::cleanPriority($in['priority_old'] ?? $legacy($in['basis_old'] ?? null));
         $out['seats_male']   = $int($out['seats_male']);
         $out['seats_female'] = $int($out['seats_female']);
         $out['spillover']    = (bool) $out['spillover'];
         $out['payment_days'] = max(1, (int) $out['payment_days']);
         return $out;
+    }
+
+    /** يُبقي المفاتيح الصحيحة فقط بلا تكرار وبنفس الترتيب؛ null إن لم يبقَ شيء */
+    private static function cleanPriority(mixed $list): ?array
+    {
+        if (!is_array($list)) {
+            return null;
+        }
+        $clean = array_values(array_unique(array_filter($list, fn ($k) => is_string($k) && array_key_exists($k, self::PRIORITIES))));
+        return $clean ?: null;
     }
 
     // ───────────────────────── التقييم ─────────────────────────
@@ -120,7 +141,7 @@ class AcceptanceEngine
             } elseif ($ev['failed']) {
                 $row['status'] = 'rejected';
                 $row['reason'] = 'لم يحقق الشروط الإلزامية: ' . implode('، ', $ev['failed']);
-            } elseif ($st['min_score'] !== null && $this->basisFor($kind, $st) === 'score' && $ev['score'] < $st['min_score']) {
+            } elseif ($st['min_score'] !== null && in_array('score', $this->priorityFor($kind, $st), true) && $ev['score'] < $st['min_score']) {
                 $row['status'] = 'rejected';
                 $row['reason'] = "النقاط ({$ev['score']}) أقل من الحد الأدنى ({$st['min_score']})";
             } else {
@@ -181,14 +202,14 @@ class AcceptanceEngine
 
     // ───────────────────────── مساعدات ─────────────────────────
 
-    private function basisFor(?string $kind, array $st): string
+    /** قائمة الأولويات المطبّقة على فئة معيّنة */
+    private function priorityFor(?string $kind, array $st): array
     {
-        if ($st['new_percent'] === null) {
-            return $st['basis_new'];
+        if ($st['new_percent'] === null || $kind === 'new') {
+            return $st['priority_new'];
         }
-        return $kind === 'new' ? $st['basis_new'] : ($st['basis_old'] ?? $st['basis_new']);
+        return $st['priority_old'] ?? $st['priority_new'];
     }
-
     /** يوزّع مجموعة جنس واحد على: مقبول / انتظار، ويرجع [الصفوف, الملخص] */
     private function allocate(string $gender, array $list, array $st): array
     {
@@ -207,7 +228,7 @@ class AcceptanceEngine
                 $groups[$r['kind'] === 'new' ? 'new' : 'old'][] = $r;
             }
             foreach ($groups as $k => $g) {
-                $groups[$k] = $this->rank($g, $k === 'new' ? $st['basis_new'] : ($st['basis_old'] ?? $st['basis_new']));
+                $groups[$k] = $this->rank($g, $this->priorityFor($k, $st));
             }
 
             $newSeats = (int) round($seats * $st['new_percent'] / 100);
@@ -228,7 +249,7 @@ class AcceptanceEngine
                 array_push($waiting, ...array_slice($g, $take[$k]));
             }
         } else {
-            $ranked   = $this->rank($list, $st['basis_new']);
+            $ranked   = $this->rank($list, $st['priority_new']);
             $accepted = array_slice($ranked, 0, $seats);
             $waiting  = array_slice($ranked, $seats);
         }
@@ -260,17 +281,33 @@ class AcceptanceEngine
         ]];
     }
 
-    private function rank(array $rows, string $basis): array
+    /** يرتّب الصفوف حسب قائمة أولويات: الأول يحسم، وعند التساوي الذي يليه... وأخيراً رقم الطلب */
+    private function rank(array $rows, array $priority): array
     {
-        $ts = fn ($r) => $r['app']->submitted_at?->timestamp ?? PHP_INT_MAX;
+        $rows = array_map(fn ($r) => $r + ['_rnd' => mt_rand()], $rows);
 
-        if ($basis === 'random') {
-            shuffle($rows);
-            return $rows;
-        }
-        usort($rows, $basis === 'first_come'
-            ? fn ($a, $b) => [$ts($a), $a['app']->id] <=> [$ts($b), $b['app']->id]
-            : fn ($a, $b) => [$b['score'], $ts($a), $a['app']->id] <=> [$a['score'], $ts($b), $b['app']->id]);
+        // قيمة المقارنة لصف ولمفتاح: الأصغر هو الأفضل. القيم الناقصة تأتي في الآخر.
+        $value = function (array $r, string $key): float|int {
+            return match (true) {
+                $key === 'score'      => -$r['score'],
+                $key === 'first_come' => $r['app']->submitted_at?->timestamp ?? PHP_INT_MAX,
+                $key === 'random'     => $r['_rnd'],
+                isset(self::NUMERIC_KEYS[$key]) => is_numeric($v = $r['app']->form_data[$key] ?? null)
+                    ? self::NUMERIC_KEYS[$key] * (float) $v
+                    : PHP_INT_MAX,
+                default => 0,
+            };
+        };
+
+        usort($rows, function ($a, $b) use ($priority, $value) {
+            foreach ($priority as $key) {
+                if (($c = $value($a, $key) <=> $value($b, $key)) !== 0) {
+                    return $c;
+                }
+            }
+            return $a['app']->id <=> $b['app']->id;
+        });
+
         return $rows;
     }
 }

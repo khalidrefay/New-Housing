@@ -12,9 +12,9 @@
 
 <div class="flex flex-wrap justify-between items-center gap-3 mb-6">
     <a href="{{ route('admin.acceptance-criteria.create') }}"
-       class="bg-slate-800 hover:bg-slate-900 text-white px-5 py-2 rounded-lg text-sm font-medium">➕ معيار جديد</a>
+       class="bg-slate-800 hover:bg-slate-900 text-white px-5 py-2 rounded-lg text-sm font-medium"><x-icon name="plus" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>معيار جديد</a>
     <a href="{{ route('admin.acceptance-criteria.run') }}"
-       class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg text-sm font-medium">▶ تشغيل محرك القبول</a>
+       class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg text-sm font-medium"><x-icon name="play" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>تشغيل محرك القبول</a>
 </div>
 
 <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
@@ -75,7 +75,7 @@
             </tr>
             @empty
             <tr><td colspan="7" class="px-4 py-16 text-center text-gray-400">
-                <p class="text-4xl mb-3">⚖️</p><p>لم تُضَف معايير بعد</p>
+                <x-icon name="scale" class="w-10 h-10 mx-auto mb-3 text-gray-300"/><p>لم تُضَف معايير بعد</p>
             </td></tr>
             @endforelse
         </tbody>

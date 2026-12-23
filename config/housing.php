@@ -22,7 +22,8 @@ return [
     'payment_days' => 3,
 
     'criteria_fields' => [
-        'gpa'              => ['label' => 'المعدل التراكمي (GPA)',        'type' => 'number'],
+        'gpa'              => ['label' => 'المعدل التراكمي (GPA) — للقدامى',   'type' => 'number'],
+        'high_school_percent' => ['label' => 'نسبة الثانوية العامة (%) — للجدد', 'type' => 'number'],
         'level'            => ['label' => 'المستوى الدراسي',              'type' => 'number'],
         'governorate'      => ['label' => 'المحافظة',                     'type' => 'select'],
         'college'          => ['label' => 'الكلية',                       'type' => 'text'],

@@ -81,13 +81,13 @@ class DistributionService
     /**
      * @return array{plan: array<int, array>, unplaced: int}
      */
-    public function distribute(string $strategy, bool $includeUnpaid, bool $apply, ?int $adminId = null): array
+    public function distribute(string $strategy, bool $includeUnpaid, bool $apply, ?int $adminId = null, array $genders = ['male', 'female']): array
     {
         $statuses = $includeUnpaid ? ['payment_confirmed', 'pending_payment'] : ['payment_confirmed'];
         $plan = [];
         $unplaced = 0;
 
-        foreach (['male', 'female'] as $gender) {
+        foreach ($genders as $gender) {
             $apps = Application::with('student')
                 ->whereIn('status', $statuses)
                 ->whereHas('student', fn ($q) => $q->where('gender', $gender))

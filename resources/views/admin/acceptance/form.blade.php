@@ -106,7 +106,7 @@
 
         <div class="flex gap-3 mt-6">
             <button type="submit" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white py-2.5 rounded-lg font-medium">
-                💾 {{ $editing ? 'حفظ التعديلات' : 'إضافة المعيار' }}
+                <x-icon name="tick" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>{{ $editing ? 'حفظ التعديلات' : 'إضافة المعيار' }}
             </button>
             <a href="{{ route('admin.acceptance-criteria.index') }}"
                class="flex-1 text-center border border-gray-300 text-gray-700 py-2.5 rounded-lg hover:bg-gray-50">إلغاء</a>
@@ -151,7 +151,7 @@ function refresh() {
     hint.textContent =
         scale ? 'مثال للمعدل: 4 (أو 100). النقاط = الوزن × (قيمة الطالب ÷ الحد الأقصى).' :
         (op === 'in' || op === 'not_in') && !useMulti ? 'افصل بين القيم بفاصلة، مثل: 1,2' :
-        useMulti ? 'اضغط Ctrl (أو ⌘) لاختيار أكثر من محافظة.' : '';
+        useMulti ? 'اضغط Ctrl (أو Cmd) لاختيار أكثر من محافظة.' : '';
     mandWrap.classList.toggle('hidden', scale);
 }
 fieldSel.addEventListener('change', refresh);

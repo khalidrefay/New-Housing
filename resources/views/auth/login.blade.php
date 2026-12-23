@@ -8,10 +8,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
     <style>* { font-family: 'Cairo', sans-serif; }</style>
 </head>
-<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
+<body class="bg-gradient-to-br from-slate-100 to-slate-200 min-h-screen flex items-center justify-center p-4">
 <div class="w-full max-w-md bg-white rounded-2xl shadow-lg border border-gray-200 p-8">
     <div class="text-center mb-6">
-        <div class="text-5xl mb-2">🏛️</div>
+        <span class="mx-auto mb-4 w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center shadow-md"><x-icon name="logo" class="w-8 h-8"/></span>
         <h1 class="text-xl font-bold text-gray-800">نظام السكن الجامعي</h1>
         <p class="text-sm text-gray-400 mt-1">سجّل الدخول للمتابعة</p>
     </div>

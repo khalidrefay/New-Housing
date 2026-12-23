@@ -17,7 +17,7 @@
         </button>
         <a href="{{ route('supervisor.reports.export', ['month' => $month]) }}"
            class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg text-sm font-medium flex items-center gap-2">
-            📥 تصدير Excel
+            <x-icon name="download" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>تصدير Excel
         </a>
     </div>
 </form>
@@ -31,7 +31,7 @@
     {{-- إحصائيات الحضور --}}
     <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
         <div class="px-5 py-4 border-b border-gray-100">
-            <h3 class="font-semibold text-gray-700">📅 ملخص الحضور</h3>
+            <h3 class="font-semibold text-gray-700"><x-icon name="calendar" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>ملخص الحضور</h3>
         </div>
         <div class="p-5 space-y-4">
             <div class="flex justify-between items-center">
@@ -39,15 +39,15 @@
                 <span class="font-bold text-gray-800">{{ $attendanceStats['days_recorded'] }}</span>
             </div>
             <div class="flex justify-between items-center">
-                <span class="text-sm text-green-600">✅ إجمالي الحضور</span>
+                <span class="text-sm text-green-600"><x-icon name="check" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>إجمالي الحضور</span>
                 <span class="font-bold text-green-700">{{ $attendanceStats['total_present'] }}</span>
             </div>
             <div class="flex justify-between items-center">
-                <span class="text-sm text-red-600">❌ إجمالي الغياب</span>
+                <span class="text-sm text-red-600"><x-icon name="x" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>إجمالي الغياب</span>
                 <span class="font-bold text-red-700">{{ $attendanceStats['total_absent'] }}</span>
             </div>
             <div class="flex justify-between items-center">
-                <span class="text-sm text-orange-600">📋 إجمالي الأعذار</span>
+                <span class="text-sm text-orange-600"><x-icon name="clipboard" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>إجمالي الأعذار</span>
                 <span class="font-bold text-orange-700">{{ $attendanceStats['total_excused'] }}</span>
             </div>
             <hr>
@@ -58,7 +58,7 @@
                     $rate = $total > 0 ? round(($attendanceStats['total_present'] / $total) * 100) : 0;
                 @endphp
                 <span class="font-bold text-lg {{ $rate >= 75 ? 'text-green-600' : ($rate >= 50 ? 'text-yellow-600' : 'text-red-600') }}">
-                    {{ $rate }}%
+                    <span dir="ltr" class="inline-block">{{ $rate }}%</span>
                 </span>
             </div>
             <div class="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
@@ -71,7 +71,7 @@
     {{-- إحصائيات الشكاوى --}}
     <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
         <div class="px-5 py-4 border-b border-gray-100">
-            <h3 class="font-semibold text-gray-700">🔧 ملخص الشكاوى</h3>
+            <h3 class="font-semibold text-gray-700"><x-icon name="wrench" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>ملخص الشكاوى</h3>
         </div>
         <div class="p-5 space-y-4">
             <div class="flex justify-between items-center">
@@ -79,15 +79,15 @@
                 <span class="font-bold text-gray-800">{{ $complaintStats['total'] }}</span>
             </div>
             <div class="flex justify-between items-center">
-                <span class="text-sm text-red-600">🔴 مفتوحة</span>
+                <span class="text-sm text-red-600"><span class="inline-block w-2 h-2 rounded-full bg-red-500 ml-1.5"></span> مفتوحة</span>
                 <span class="font-bold text-red-700">{{ $complaintStats['open'] }}</span>
             </div>
             <div class="flex justify-between items-center">
-                <span class="text-sm text-yellow-600">🟡 جارية</span>
+                <span class="text-sm text-yellow-600"><span class="inline-block w-2 h-2 rounded-full bg-yellow-500 ml-1.5"></span> جارية</span>
                 <span class="font-bold text-yellow-700">{{ $complaintStats['in_progress'] }}</span>
             </div>
             <div class="flex justify-between items-center">
-                <span class="text-sm text-green-600">🟢 مغلقة</span>
+                <span class="text-sm text-green-600"><span class="inline-block w-2 h-2 rounded-full bg-green-500 ml-1.5"></span> مغلقة</span>
                 <span class="font-bold text-green-700">{{ $complaintStats['closed'] }}</span>
             </div>
             <hr>
@@ -108,7 +108,7 @@
 @if(count($topAbsentStudents) > 0)
 <div class="mt-6 bg-white rounded-xl border border-gray-200 shadow-sm">
     <div class="px-5 py-4 border-b border-gray-100">
-        <h3 class="font-semibold text-gray-700">⚠️ الطلاب الأكثر غياباً</h3>
+        <h3 class="font-semibold text-gray-700"><x-icon name="alert" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>الطلاب الأكثر غياباً</h3>
     </div>
     <div class="divide-y divide-gray-50">
         @foreach($topAbsentStudents as $i => $row)

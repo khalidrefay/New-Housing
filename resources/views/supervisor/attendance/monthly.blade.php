@@ -27,7 +27,7 @@
         </button>
         <a href="{{ route('supervisor.reports.export', ['month' => $month, 'building_id' => request('building_id')]) }}"
            class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg text-sm font-medium flex items-center gap-2">
-            📥 تصدير Excel
+            <x-icon name="download" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>تصدير Excel
         </a>
     </div>
 </form>
@@ -52,16 +52,16 @@
 {{-- جدول الحضور --}}
 <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
     <div class="px-5 py-4 border-b border-gray-100">
-        <h3 class="font-semibold text-gray-700">📊 تفاصيل حضور الطلاب — {{ \Carbon\Carbon::parse($month)->translatedFormat('F Y') }}</h3>
+        <h3 class="font-semibold text-gray-700"><x-icon name="chart" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>تفاصيل حضور الطلاب — {{ \Carbon\Carbon::parse($month)->translatedFormat('F Y') }}</h3>
     </div>
     <div class="overflow-x-auto">
         <table class="w-full text-sm">
             <thead>
                 <tr class="bg-gray-50 border-b border-gray-200">
                     <th class="text-right px-4 py-3 font-medium text-gray-600">الطالب</th>
-                    <th class="text-center px-4 py-3 font-medium text-green-600">✅ حضور</th>
-                    <th class="text-center px-4 py-3 font-medium text-red-600">❌ غياب</th>
-                    <th class="text-center px-4 py-3 font-medium text-orange-600">📋 معذور</th>
+                    <th class="text-center px-4 py-3 font-medium text-green-600"><x-icon name="check" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>حضور</th>
+                    <th class="text-center px-4 py-3 font-medium text-red-600"><x-icon name="x" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>غياب</th>
+                    <th class="text-center px-4 py-3 font-medium text-orange-600"><x-icon name="clipboard" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>معذور</th>
                     <th class="text-center px-4 py-3 font-medium text-gray-600">نسبة الحضور</th>
                 </tr>
             </thead>
@@ -83,7 +83,7 @@
                                      style="width: {{ $rate }}%"></div>
                             </div>
                             <span class="text-xs font-medium {{ $rate >= 75 ? 'text-green-700' : ($rate >= 50 ? 'text-yellow-700' : 'text-red-700') }}">
-                                {{ $rate }}%
+                                <span dir="ltr" class="inline-block">{{ $rate }}%</span>
                             </span>
                         </div>
                     </td>
@@ -95,7 +95,7 @@
 </div>
 @else
 <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-16 text-center">
-    <p class="text-5xl mb-4">📅</p>
+    <x-icon name="calendar" class="w-12 h-12 mx-auto mb-3 text-gray-300"/>
     <p class="text-gray-500">لا توجد سجلات حضور لهذا الشهر</p>
 </div>
 @endif

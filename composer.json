@@ -8,6 +8,7 @@
         "php": "^8.2",
         "laravel/framework": "^11.0",
         "laravel/tinker": "^2.9",
+        "openspout/openspout": "^5.16",
         "spatie/laravel-permission": "^6.25"
     },
     "require-dev": {

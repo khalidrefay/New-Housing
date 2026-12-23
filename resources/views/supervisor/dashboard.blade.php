@@ -7,24 +7,24 @@
 {{-- بطاقات الإحصائيات --}}
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
     <div class="bg-white rounded-xl border border-teal-200 p-5 shadow-sm">
-        <div class="text-3xl mb-2">🏢</div>
+        <div class="mb-3"><x-icon name="building" class="w-7 h-7 text-slate-600"/></div>
         <div class="text-3xl font-bold text-teal-700">{{ $stats['buildings_count'] }}</div>
         <div class="text-sm text-teal-600 mt-1">عمارات تحت إشرافك</div>
     </div>
     <div class="bg-white rounded-xl border border-blue-200 p-5 shadow-sm">
-        <div class="text-3xl mb-2">🧑‍🎓</div>
+        <x-icon name="academic" class="w-8 h-8 mb-2 opacity-70"/>
         <div class="text-3xl font-bold text-blue-700">{{ $stats['students_count'] }}</div>
         <div class="text-sm text-blue-600 mt-1">إجمالي الطلاب</div>
     </div>
     <div class="bg-white rounded-xl border {{ $stats['today_recorded'] ? 'border-green-200' : 'border-orange-200' }} p-5 shadow-sm">
-        <div class="text-3xl mb-2">{{ $stats['today_recorded'] ? '✅' : '⚠️' }}</div>
+        <div class="mb-3"><x-icon :name="$stats['today_recorded'] ? 'check' : 'alert'" class="w-7 h-7"/></div>
         <div class="text-sm font-semibold {{ $stats['today_recorded'] ? 'text-green-700' : 'text-orange-700' }}">
             {{ $stats['today_recorded'] ? 'تم تسجيل الحضور' : 'لم يُسجَّل الحضور بعد' }}
         </div>
-        <div class="text-xs text-gray-400 mt-1">{{ now()->format('j F') }}</div>
+        <div class="text-xs text-gray-400 mt-1">{{ now()->translatedFormat('j F') }}</div>
     </div>
     <div class="bg-white rounded-xl border border-red-200 p-5 shadow-sm">
-        <div class="text-3xl mb-2">🔧</div>
+        <x-icon name="wrench" class="w-8 h-8 mb-2 opacity-70"/>
         <div class="text-3xl font-bold text-red-700">{{ $stats['open_complaints'] }}</div>
         <div class="text-sm text-red-600 mt-1">شكاوى مفتوحة</div>
     </div>
@@ -34,7 +34,7 @@
 @if(!$stats['today_recorded'] && $stats['students_count'] > 0)
 <div class="bg-orange-50 border border-orange-300 rounded-xl p-4 mb-6 flex items-center justify-between">
     <div class="flex items-center gap-3">
-        <span class="text-2xl">⚠️</span>
+        <span class="text-2xl"><x-icon name="alert" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/></span>
         <div>
             <p class="font-semibold text-orange-800">لم يتم تسجيل الحضور اليوم بعد</p>
             <p class="text-sm text-orange-600">تذكّر تسجيل حضور الطلاب قبل نهاية اليوم</p>
@@ -52,7 +52,7 @@
     {{-- غيابات اليوم --}}
     <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
         <div class="px-5 py-4 border-b border-gray-100">
-            <h3 class="font-semibold text-gray-700">📅 غيابات اليوم</h3>
+            <h3 class="font-semibold text-gray-700"><x-icon name="calendar" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>غيابات اليوم</h3>
         </div>
         <div class="divide-y divide-gray-50">
             @forelse($todayAbsences as $att)
@@ -65,7 +65,7 @@
             </div>
             @empty
             <p class="text-center text-gray-400 py-8 text-sm">
-                {{ $stats['today_recorded'] ? '🎉 جميع الطلاب حضروا اليوم' : 'لم يُسجَّل الحضور بعد' }}
+                {{ $stats['today_recorded'] ? 'جميع الطلاب حضروا اليوم' : 'لم يُسجَّل الحضور بعد' }}
             </p>
             @endforelse
         </div>
@@ -74,7 +74,7 @@
     {{-- آخر الشكاوى --}}
     <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
         <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center">
-            <h3 class="font-semibold text-gray-700">🔧 شكاوى جديدة</h3>
+            <h3 class="font-semibold text-gray-700"><x-icon name="wrench" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>شكاوى جديدة</h3>
             <a href="{{ route('supervisor.complaints.index') }}" class="text-sm text-teal-600 hover:underline">عرض الكل</a>
         </div>
         <div class="divide-y divide-gray-50">
@@ -90,7 +90,7 @@
                 </a>
             </div>
             @empty
-            <p class="text-center text-gray-400 py-8 text-sm">لا توجد شكاوى جديدة 🎉</p>
+            <p class="text-center text-gray-400 py-8 text-sm">لا توجد شكاوى جديدة</p>
             @endforelse
         </div>
     </div>
@@ -98,7 +98,7 @@
 
 {{-- عماراتي --}}
 <div class="mt-6">
-    <h3 class="font-semibold text-gray-700 mb-3">🏢 عماراتي</h3>
+    <h3 class="font-semibold text-gray-700 mb-3"><x-icon name="building" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>عماراتي</h3>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         @foreach($buildings as $b)
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">

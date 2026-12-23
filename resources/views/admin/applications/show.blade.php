@@ -8,7 +8,7 @@
     {{-- معلومات الطالب والطلب --}}
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-            <h3 class="font-semibold text-gray-700 mb-4">👤 بيانات الطالب</h3>
+            <h3 class="font-semibold text-gray-700 mb-4"><x-icon name="user" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>بيانات الطالب</h3>
             <div class="space-y-3 text-sm">
                 <div class="flex justify-between">
                     <span class="text-gray-500">الاسم</span>
@@ -29,7 +29,7 @@
             </div>
         </div>
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-            <h3 class="font-semibold text-gray-700 mb-4">📋 بيانات الطلب</h3>
+            <h3 class="font-semibold text-gray-700 mb-4"><x-icon name="clipboard" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>بيانات الطلب</h3>
             <div class="space-y-3 text-sm">
                 <div class="flex justify-between">
                     <span class="text-gray-500">الحالة</span>
@@ -67,7 +67,7 @@
                 @if($application->waitlist_position)
                 <div class="flex justify-between">
                     <span class="text-gray-500">ترتيب الانتظار</span>
-                    <span class="font-medium text-orange-600">#{{ $application->waitlist_position }}</span>
+                    <span class="font-medium text-orange-600" dir="ltr">#{{ $application->waitlist_position }}</span>
                 </div>
                 @endif
             </div>
@@ -77,7 +77,7 @@
     {{-- بيانات الاستمارة --}}
     @if($application->form_data && count($application->form_data) > 0)
     <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-        <h3 class="font-semibold text-gray-700 mb-4">📝 بيانات الاستمارة</h3>
+        <h3 class="font-semibold text-gray-700 mb-4"><x-icon name="edit" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>بيانات الاستمارة</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             @foreach($application->form_data as $key => $value)
             <div class="bg-gray-50 rounded-lg p-3">
@@ -94,7 +94,7 @@
     {{-- بيانات الدفع --}}
     @if($application->payment)
     <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-        <h3 class="font-semibold text-gray-700 mb-4">💳 بيانات الدفع</h3>
+        <h3 class="font-semibold text-gray-700 mb-4"><x-icon name="card" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>بيانات الدفع</h3>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm mb-4">
             <div class="bg-gray-50 p-3 rounded-lg">
                 <p class="text-xs text-gray-400 mb-1">المبلغ</p>
@@ -118,7 +118,7 @@
             <p class="text-sm font-medium text-gray-600 mb-2">الإيصال المرفق:</p>
             <a href="{{ Storage::url($application->payment->receipt_path) }}" target="_blank"
                class="inline-flex items-center gap-2 text-blue-600 hover:underline text-sm">
-                📄 عرض الإيصال
+                <x-icon name="document" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>عرض الإيصال
             </a>
         </div>
         @endif
@@ -138,7 +138,7 @@
                     @foreach(['pending_payment' => 'قبول (ينتظر الدفع)', 'waitlisted' => 'قائمة انتظار', 'rejected' => 'رفض', 'submitted' => 'إعادة للمراجعة'] as $status => $label)
                     @continue($status === 'rejected' && !auth()->user()->can('applications.reject'))
                     <label class="cursor-pointer">
-                        <input type="radio" name="status" value="{{ $status }}" class="peer sr-only status-btn" required>
+                        <input type="radio" name="status" value="{{ $status }}" class="peer sr-only status-btn">
                         <span class="inline-block px-5 py-2.5 rounded-lg border-2 border-gray-200 text-sm font-medium text-gray-500 transition-all hover:border-gray-300
                                      peer-checked:border-slate-800 peer-checked:bg-slate-50 peer-checked:text-slate-900">{{ $label }}</span>
                     </label>
@@ -163,14 +163,15 @@
                     <textarea name="rejection_reason" rows="2" placeholder="سبب الرفض (مطلوب عند الرفض)"
                               class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300 resize-none"></textarea>
                 </div>
-                <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white px-6 py-2.5 rounded-lg text-sm font-medium">تأكيد القرار</button>
+                <p class="text-xs text-gray-500">اختيار القرار اختياري: يمكنك تغيير نوع الطالب فقط، أو تنفيذ قرار فقط.</p>
+                <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white px-6 py-2.5 rounded-lg text-sm font-medium">تأكيد</button>
             </div>
         </form>
     </div>
     @endcan
     <div class="text-center">
         <a href="{{ route('admin.applications.index') }}" class="text-blue-600 hover:underline text-sm">
-            ← العودة لقائمة الطلبات
+            ثم العودة لقائمة الطلبات
         </a>
     </div>
 </div>

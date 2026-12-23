@@ -29,7 +29,7 @@
 
         @if($complaint->images && count($complaint->images) > 0)
         <div class="mt-4">
-            <p class="text-sm font-medium text-gray-600 mb-2">📸 الصور</p>
+            <p class="text-sm font-medium text-gray-600 mb-2"><x-icon name="photo" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>الصور</p>
             <div class="grid grid-cols-3 gap-3">
                 @foreach($complaint->images as $img)
                 <a href="{{ Storage::url($img) }}" target="_blank">
@@ -44,7 +44,7 @@
     {{-- تحديث الحالة --}}
     @can('complaints.update-status')
     <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-        <h3 class="font-semibold text-gray-700 mb-4">🔄 تحديث الشكوى</h3>
+        <h3 class="font-semibold text-gray-700 mb-4"><x-icon name="refresh" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>تحديث الشكوى</h3>
         <form method="POST" action="{{ route('admin.complaints.update-status', $complaint) }}">
             @csrf
             @method('PATCH')
@@ -84,7 +84,7 @@
     @endcan
 
     <div class="text-center">
-        <a href="{{ route('admin.complaints.index') }}" class="text-blue-600 hover:underline text-sm">← العودة للشكاوى</a>
+        <a href="{{ route('admin.complaints.index') }}" class="text-blue-600 hover:underline text-sm"><x-icon name="chevron-right" class="w-3.5 h-3.5 inline-block ml-1 align-text-bottom"/>العودة للشكاوى</a>
     </div>
 </div>
 @endsection

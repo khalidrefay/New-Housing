@@ -33,11 +33,11 @@
                 <td class="px-4 py-3">
                     @can('form-fields.manage')
                     <div class="flex gap-1">
-                        @foreach(['up' => '↑', 'down' => '↓'] as $dir => $arrow)
+                        @foreach(['up' => 'chevron-up', 'down' => 'chevron-down'] as $dir => $arrow)
                         <form method="POST" action="{{ route('admin.form-fields.move', $f) }}">
                             @csrf @method('PATCH')
                             <input type="hidden" name="direction" value="{{ $dir }}">
-                            <button class="w-7 h-7 border border-gray-300 rounded hover:bg-gray-50 text-gray-600">{{ $arrow }}</button>
+                            <button class="w-7 h-7 border border-gray-300 rounded hover:bg-gray-50 text-gray-600"><x-icon :name="$arrow" class="w-3.5 h-3.5 mx-auto"/></button>
                         </form>
                         @endforeach
                     </div>

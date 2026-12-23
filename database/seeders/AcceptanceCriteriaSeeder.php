@@ -23,8 +23,12 @@ class AcceptanceCriteriaSeeder extends Seeder
              'value' => '1,2,3,4', 'weight' => 0, 'is_mandatory' => true, 'is_active' => false],
 
             // نقاط تناسبية على المعدل (من 4)
+            // الطلاب القدامى: المعدل التراكمي. الجدد: نسبة الثانوية العامة (لا GPA لهم بعد)
             ['name' => 'المعدل التراكمي (من 4)', 'field_key' => 'gpa', 'operator' => 'scale',
-             'value' => '4', 'weight' => 40, 'is_mandatory' => false, 'is_active' => true],
+             'value' => '4', 'weight' => 40, 'is_mandatory' => false, 'is_active' => true, 'applies_to' => 'old'],
+
+            ['name' => 'نسبة الثانوية العامة (من 100)', 'field_key' => 'high_school_percent', 'operator' => 'scale',
+             'value' => '100', 'weight' => 40, 'is_mandatory' => false, 'is_active' => true, 'applies_to' => 'new'],
 
             // أولوية للمحافظات البعيدة: أي محافظة غير القاهرة والجيزة
             ['name' => 'أولوية للقادمين من خارج القاهرة الكبرى', 'field_key' => 'governorate', 'operator' => 'not_in',

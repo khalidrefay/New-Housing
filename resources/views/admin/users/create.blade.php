@@ -52,7 +52,7 @@
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">الجنس</label>
                 <div class="flex gap-4">
-                    @foreach(['male'=>'ذكر 🧑','female'=>'أنثى 👩'] as $val=>$label)
+                    @foreach(['male'=>'ذكر','female'=>'أنثى'] as $val=>$label)
                     <label class="flex items-center gap-2 cursor-pointer">
                         <input type="radio" name="gender" value="{{ $val }}" {{ old('gender')===$val ? 'checked' : '' }} class="text-blue-600">
                         <span class="text-sm">{{ $label }}</span>

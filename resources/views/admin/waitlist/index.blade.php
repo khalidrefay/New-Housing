@@ -93,17 +93,17 @@
             <tbody class="divide-y divide-gray-50">
             @foreach($items as $a)
                 <tr>
-                    <td class="px-4 py-2.5 w-12 text-orange-600 font-semibold">#{{ $a->waitlist_position }}</td>
+                    <td class="px-4 py-2.5 w-12 text-orange-600 font-semibold" dir="ltr">#{{ $a->waitlist_position }}</td>
                     <td class="px-2 py-2.5"><a href="{{ route('admin.applications.show', $a) }}" class="text-blue-700 hover:underline">{{ $a->student->name }}</a>
                         @if($a->isManual())<span class="text-[10px] bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-full mr-1">يدوي</span>@endif</td>
                     <td class="px-2 py-2.5 text-gray-500 text-xs">{{ $a->score }} نقطة</td>
                     @can('applications.review')
                     <td class="px-2 py-2.5">
                         <div class="flex items-center gap-1 justify-end">
-                            @foreach(['up' => '↑', 'down' => '↓'] as $dir => $ar)
+                            @foreach(['up' => 'chevron-up', 'down' => 'chevron-down'] as $dir => $ar)
                             <form method="POST" action="{{ route('admin.waitlist.move', $a) }}">@csrf @method('PATCH')
                                 <input type="hidden" name="direction" value="{{ $dir }}">
-                                <button class="w-6 h-6 border border-gray-300 rounded text-xs hover:bg-gray-50">{{ $ar }}</button>
+                                <button class="w-6 h-6 border border-gray-300 rounded text-xs hover:bg-gray-50"><x-icon :name="$ar" class="w-3.5 h-3.5 mx-auto"/></button>
                             </form>
                             @endforeach
                             <form method="POST" action="{{ route('admin.waitlist.promote', $a) }}" onsubmit="return confirm('نقل {{ $a->student->name }} إلى مرحلة الدفع الآن؟')">@csrf

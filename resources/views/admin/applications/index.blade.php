@@ -104,7 +104,7 @@
                                ($app->status_color === 'yellow' ? 'bg-yellow-100 text-yellow-700' :
                                ($app->status_color === 'red' ? 'bg-red-100 text-red-700' :
                                ($app->status_color === 'blue' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'))) }}">
-                            {{ $app->status_arabic }}{{ $app->status === 'waitlisted' && $app->waitlist_position ? ' #' . $app->waitlist_position : '' }}
+                            {{ $app->status_arabic }}@if($app->status === 'waitlisted' && $app->waitlist_position) <span dir="ltr" class="inline-block">#{{ $app->waitlist_position }}</span>@endif
                         </span>
                         @if($app->isManual())<span class="text-[10px] bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-full mr-1">يدوي</span>@endif
                     </td>

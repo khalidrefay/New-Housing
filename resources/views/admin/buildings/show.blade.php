@@ -28,13 +28,13 @@
             <div class="text-xs text-gray-500 mt-0.5">فارغة</div>
         </div>
         <div class="bg-purple-50 rounded-lg px-5 py-3">
-            <div class="text-2xl font-bold text-purple-700">{{ $stats['rate'] }}%</div>
+            <div class="text-2xl font-bold text-purple-700"><span dir="ltr" class="inline-block">{{ $stats['rate'] }}%</span></div>
             <div class="text-xs text-purple-500 mt-0.5">نسبة الإشغال</div>
         </div>
     </div>
     <a href="{{ route('admin.buildings.edit', $building) }}"
        class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-4 py-2 rounded-lg">
-        ✏️ تعديل
+        <x-icon name="edit" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>تعديل
     </a>
 </div>
 

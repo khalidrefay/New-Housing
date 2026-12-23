@@ -21,7 +21,7 @@
 
 @if($buildings->isEmpty())
 <div class="bg-white rounded-xl border border-gray-200 p-16 text-center">
-    <div class="text-6xl mb-4">🏢</div>
+    <x-icon name="building" class="w-14 h-14 mx-auto mb-3 text-gray-300"/>
     <p class="text-gray-500 text-lg mb-4">لا توجد عمارات مُعَدَّة بعد</p>
     <a href="{{ route('admin.buildings.create') }}"
        class="inline-block bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
@@ -32,7 +32,7 @@
 
 {{-- ذكور --}}
 @if($buildings->where('gender','male')->count())
-<h3 class="font-semibold text-gray-600 mb-3">🧑 عمارات الذكور</h3>
+<h3 class="font-semibold text-gray-600 mb-3">عمارات الذكور</h3>
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
     @foreach($buildings->where('gender','male') as $building)
     @include('admin.buildings._card', ['building'=>$building])
@@ -42,7 +42,7 @@
 
 {{-- إناث --}}
 @if($buildings->where('gender','female')->count())
-<h3 class="font-semibold text-gray-600 mb-3">👩 عمارات الإناث</h3>
+<h3 class="font-semibold text-gray-600 mb-3">عمارات الإناث</h3>
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
     @foreach($buildings->where('gender','female') as $building)
     @include('admin.buildings._card', ['building'=>$building])

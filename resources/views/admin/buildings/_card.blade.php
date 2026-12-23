@@ -18,14 +18,14 @@ $barColor= $rate >= 90 ? 'bg-red-500' : ($rate >= 60 ? 'bg-yellow-500' : 'bg-gre
                 @endif
             </p>
         </div>
-        <span class="text-2xl">{{ $building->gender === 'male' ? '🧑' : '👩' }}</span>
+        <span class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><x-icon name="building" class="w-5 h-5"/></span>
     </div>
 
     {{-- نسبة الإشغال --}}
     <div class="mb-4">
         <div class="flex justify-between text-xs text-gray-500 mb-1">
             <span>الإشغال</span>
-            <span>{{ $occupied }} / {{ $total }} سرير ({{ $rate }}%)</span>
+            <span>{{ $occupied }} / {{ $total }} سرير (<span dir="ltr" class="inline-block">{{ $rate }}%</span>)</span>
         </div>
         <div class="w-full bg-gray-100 rounded-full h-2">
             <div class="{{ $barColor }} h-2 rounded-full transition-all" style="width: {{ $rate }}%"></div>

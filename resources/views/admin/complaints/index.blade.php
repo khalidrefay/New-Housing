@@ -56,9 +56,9 @@
                 </div>
                 <p class="font-medium text-gray-800">{{ $complaint->title }}</p>
                 <p class="text-xs text-gray-400 mt-1">
-                    👤 {{ $complaint->reporter->name }} —
-                    🏢 {{ $complaint->building->name }} —
-                    🕐 {{ $complaint->created_at->diffForHumans() }}
+                    <x-icon name="user" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>{{ $complaint->reporter->name }} —
+                    <x-icon name="building" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>{{ $complaint->building->name }} —
+                    <x-icon name="clock" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>{{ $complaint->created_at->diffForHumans() }}
                 </p>
             </div>
             <a href="{{ route('admin.complaints.show', $complaint) }}"
@@ -68,7 +68,7 @@
         </div>
         @empty
         <div class="px-5 py-16 text-center text-gray-400">
-            <p class="text-4xl mb-3">🔧</p>
+            <x-icon name="wrench" class="w-10 h-10 mx-auto mb-3 text-gray-300"/>
             <p>لا توجد شكاوى</p>
         </div>
         @endforelse

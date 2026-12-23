@@ -34,8 +34,8 @@
             <select name="gender" required
                     class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500">
                 <option value="">اختر...</option>
-                <option value="male" {{ old('gender')=='male'?'selected':'' }}>🧑 ذكور</option>
-                <option value="female" {{ old('gender')=='female'?'selected':'' }}>👩 إناث</option>
+                <option value="male" {{ old('gender')=='male'?'selected':'' }}> ذكور</option>
+                <option value="female" {{ old('gender')=='female'?'selected':'' }}> إناث</option>
             </select>
         </div>
     </div>
@@ -56,7 +56,7 @@
     </div>
 
     <hr class="border-gray-200">
-    <h3 class="font-semibold text-gray-700">🏗️ هيكل العمارة (يُولَّد تلقائياً)</h3>
+    <h3 class="font-semibold text-gray-700"><x-icon name="building" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>هيكل العمارة (يُولَّد تلقائياً)</h3>
 
     {{-- عدد الأدوار + قيم افتراضية تُملأ بها الجداول أدناه --}}
     <div class="grid grid-cols-3 gap-4">

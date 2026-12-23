@@ -32,7 +32,7 @@
         {{-- الصور --}}
         @if($complaint->images && count($complaint->images) > 0)
         <div class="mt-4">
-            <p class="text-sm font-medium text-gray-600 mb-2">📸 الصور المرفقة</p>
+            <p class="text-sm font-medium text-gray-600 mb-2"><x-icon name="photo" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>الصور المرفقة</p>
             <div class="grid grid-cols-3 gap-3">
                 @foreach($complaint->images as $img)
                 <a href="{{ Storage::url($img) }}" target="_blank">
@@ -47,7 +47,7 @@
     {{-- ملاحظة الإدارة --}}
     @if($complaint->admin_note)
     <div class="bg-blue-50 border border-blue-200 rounded-xl p-5">
-        <p class="text-sm font-semibold text-blue-700 mb-2">📝 ملاحظة الإدارة</p>
+        <p class="text-sm font-semibold text-blue-700 mb-2"><x-icon name="edit" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>ملاحظة الإدارة</p>
         <p class="text-blue-800">{{ $complaint->admin_note }}</p>
     </div>
     @endif
@@ -76,7 +76,7 @@
 
     <div class="text-center">
         <a href="{{ route('supervisor.complaints.index') }}" class="text-teal-600 hover:underline text-sm">
-            ← العودة للشكاوى
+            ثم العودة للشكاوى
         </a>
     </div>
 </div>

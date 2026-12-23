@@ -5,12 +5,20 @@ use App\Http\Controllers\Controller;
 use App\Models\Application;
 use App\Models\Bed;
 use App\Models\User;
+use App\Services\DistributionExport;
 use App\Services\DistributionService;
+use App\Services\XlsxExporter;
 use Illuminate\Http\Request;
 
 class DistributionController extends Controller
 {
-    public function __construct(private DistributionService $service) {}
+    public function __construct(private DistributionService $service, private DistributionExport $export) {}
+
+    /** 'male' | 'female' | 'both' ⇒ قائمة الأجناس */
+    private function genders(?string $g): array
+    {
+        return match ($g) { 'male' => ['male'], 'female' => ['female'], default => ['male', 'female'] };
+    }
 
     public function index()
     {
@@ -26,10 +34,11 @@ class DistributionController extends Controller
         $data = $request->validate([
             'mode'     => 'required|in:preview,apply',
             'strategy' => 'required|in:' . implode(',', array_keys(DistributionService::STRATEGIES)),
+            'gender'   => 'required|in:male,female,both',
         ]);
 
         $apply  = $data['mode'] === 'apply';
-        $result = $this->service->distribute($data['strategy'], $request->boolean('include_unpaid'), $apply, auth()->id());
+        $result = $this->service->distribute($data['strategy'], $request->boolean('include_unpaid'), $apply, auth()->id(), $this->genders($data['gender']));
 
         return view('admin.distribution.index', [
             'stats'      => $this->service->stats(),
@@ -38,6 +47,28 @@ class DistributionController extends Controller
             'applied'    => $apply,
             'input'      => $data + ['include_unpaid' => $request->boolean('include_unpaid')],
         ]);
+    }
+
+    // ── تصدير Excel ─────────────────────────────────────────────────
+    /** المُسكَّنون حالياً (بعد التنفيذ) — ورقة لكل جنس */
+    public function export(Request $request)
+    {
+        $g = $request->validate(['gender' => 'required|in:male,female,both'])['gender'];
+        return XlsxExporter::download('distribution-' . $g . '-' . now()->format('Y-m-d') . '.xlsx',
+            $this->export->placements($this->genders($g)));
+    }
+
+    /** خطة المعاينة (لم تُحفظ بعد) */
+    public function exportPlan(Request $request)
+    {
+        $data = $request->validate([
+            'strategy' => 'required|in:' . implode(',', array_keys(DistributionService::STRATEGIES)),
+            'gender'   => 'required|in:male,female,both',
+        ]);
+        $genders = $this->genders($data['gender']);
+        $result  = $this->service->distribute($data['strategy'], $request->boolean('include_unpaid'), false, null, $genders);
+        return XlsxExporter::download('distribution-preview-' . $data['gender'] . '-' . now()->format('Y-m-d') . '.xlsx',
+            $this->export->plan($result['plan'], $genders));
     }
 
     // ── التعديل اليدوي ──────────────────────────────────────────────

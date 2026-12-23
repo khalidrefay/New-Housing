@@ -22,11 +22,11 @@
                 <div class="flex gap-4">
                     <label class="flex items-center gap-2 cursor-pointer">
                         <input type="radio" name="gender" value="male" {{ $building->gender === 'male' ? 'checked' : '' }} class="text-blue-600">
-                        <span class="text-sm">ذكور 🧑</span>
+                        <span class="text-sm">ذكور</span>
                     </label>
                     <label class="flex items-center gap-2 cursor-pointer">
                         <input type="radio" name="gender" value="female" {{ $building->gender === 'female' ? 'checked' : '' }} class="text-pink-600">
-                        <span class="text-sm">إناث 👩</span>
+                        <span class="text-sm">إناث</span>
                     </label>
                 </div>
                 @error('gender')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
@@ -59,14 +59,14 @@
 
         <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 mt-6">
             <p class="text-sm text-amber-700">
-                ⚠️ <strong>ملاحظة:</strong> لا يمكن تعديل عدد الطوابق والشقق والغرف بعد الإنشاء. لإجراء تعديلات هيكلية، تواصل مع مدير النظام.
+                <x-icon name="alert" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/><strong>ملاحظة:</strong> لا يمكن تعديل عدد الطوابق والشقق والغرف بعد الإنشاء. لإجراء تعديلات هيكلية، تواصل مع مدير النظام.
             </p>
         </div>
 
         <div class="flex gap-3 mt-6">
             <button type="submit"
                     class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-lg font-medium transition-colors">
-                💾 حفظ التعديلات
+                <x-icon name="tick" class="w-4 h-4 inline-block ml-1.5 align-text-bottom"/>حفظ التعديلات
             </button>
             <a href="{{ route('admin.buildings.show', $building) }}"
                class="flex-1 text-center border border-gray-300 text-gray-700 py-2.5 rounded-lg hover:bg-gray-50 transition-colors">
